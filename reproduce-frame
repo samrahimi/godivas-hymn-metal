@@ -8,7 +8,7 @@ if [[ -e "$output" ]]; then
   exit 1
 fi
 (
-  cd Studio
+  cd examples/godiva-new-year/Studio
   ./compile
   SHUTTER=3 ./show 1920 188.1 1 60 1.666667
 ) | ffmpeg -nostdin -v error -f rawvideo -framerate 60 -pixel_format bgra \
@@ -16,6 +16,6 @@ fi
 echo "Wrote $output. Comparing the render with the frame decoded from the MP4."
 # Compare in the release's BT.709 4:2:0 colour space.
 convert='scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p'
-ffmpeg -hide_banner -nostdin -nostats -i "$output" -i docs/film-11286.png \
+ffmpeg -hide_banner -nostdin -nostats -i "$output" -i examples/godiva-new-year/film-11286.png \
   -filter_complex "[0:v]${convert}[a];[1:v]${convert}[b];[a][b]ssim" \
   -frames:v 1 -f null -

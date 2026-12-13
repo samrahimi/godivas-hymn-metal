@@ -1,0 +1,39 @@
+#!/bin/zsh
+set -euo pipefail
+cd "${0:A:h}"
+mkdir -p .build
+scratch=$(mktemp -d .build/package.XXXXXXXX)
+app="$scratch/Basilisk Breakdown.app"
+dst="$app/Contents"
+assets="$dst/Resources"
+icon="$scratch/Basilisk.iconset"
+mkdir -p "$assets" "$dst/MacOS" "$icon"
+cp Info.plist "$dst"
+cp ../shared/{Song.mp3,rhythm.bin} "$assets"
+cp -R ../shared/Fonts "$assets/"
+./compile App.mm "$dst/MacOS/Basilisk"
+"$dst/MacOS/Basilisk" --bake
+for side in 16 32 128 256 512; do
+ sips -s format png -z $side $side "$assets/Badge.png" --out "$icon/icon_${side}x${side}.png" >/dev/null
+ sips -s format png -z $((side*2)) $((side*2)) "$assets/Badge.png" --out "$icon/icon_${side}x${side}@2x.png" >/dev/null
+done
+iconutil -c icns "$icon" -o "$assets/Basilisk.icns"
+unlink "$assets/Badge.png"
+for name in "$icon"/*.png; do unlink "$name"; done
+rmdir "$icon"
+codesign --force --sign - "$app"
+codesign --verify --strict "$app"
+target="Basilisk Breakdown.app"
+if [[ -e "$target" ]]; then
+ if [[ -L "$target" || $(plutil -extract CFBundleIdentifier raw -o - "$target/Contents/Info.plist") != ca.godivashymn.basiliskbreakdown ]]; then
+  echo "An unrelated item already exists at $target." >&2
+  exit 1
+ fi
+ mv "$target" "$scratch/previous.app"
+fi
+mv "$app" "$target"
+if [[ -d "$scratch/previous.app" ]]; then
+  find "$scratch/previous.app" -depth -delete
+fi
+rmdir "$scratch"
+echo "Built $target"

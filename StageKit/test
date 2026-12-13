@@ -14,8 +14,8 @@ xcrun clang++ -std=c++17 -O2 -Wall -Wextra -Werror tests/simulation.cpp -o "$tmp
 "$tmp/audio"
 if [[ "${1:-}" == --cpu ]]; then exit 0; fi
 ./compile tests/render.cpp -o "$tmp/render"
-./compile examples/Orbit.cpp -o "$tmp/orbit"
-./compile examples/Relay.cpp -o "$tmp/relay"
+./compile starters/Orbit.cpp -o "$tmp/orbit"
+./compile starters/Relay.cpp -o "$tmp/relay"
 # No implicit current-directory requirements for audio, fonts or shaders.
 (cd "$tmp" && ./render && ./orbit 256 0.2 1 30 1.5 > frame.raw)
 [[ $(wc -c < "$tmp/frame.raw") -eq $((256*144*4)) ]]
