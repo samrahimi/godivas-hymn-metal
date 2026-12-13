@@ -1,0 +1,8 @@
+#!/bin/zsh
+# Run the real encounter at its fixed simulation step, without opening the app.
+set -eu
+cd "${0:A:h}"
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/basilisk-check.XXXXXXXX")
+trap 'if [[ -f "$tmp/check" ]]; then unlink "$tmp/check"; fi; rmdir "$tmp"' EXIT
+xcrun clang++ -std=c++17 -O1 -Wl,-dead_strip check.cpp -o "$tmp/check"
+"$tmp/check" "$@"

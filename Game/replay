@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Run a complete deterministic fight and export a short selection of gameplay.
+set -euo pipefail
+cd "${0:A:h}"
+name=${1:-Gameplay.mp4}
+if [[ -e "$name" ]]; then echo "Choose a new filename." >&2; exit 1; fi
+assets="$PWD/Basilisk Breakdown.app/Contents/Resources"
+if [[ ! -d "$assets" ]]; then ./build; fi
+mkdir -p .build
+tmp=$(mktemp -d .build/replay.XXXXXXXX)
+cleanup(){
+  for f in replayer movie.mp4 fx.raw; do
+   if [[ -f "$tmp/$f" ]]; then unlink "$tmp/$f"; fi
+  done
+  rmdir "$tmp"
+}
+trap cleanup EXIT
+./compile Replay.mm "$tmp/replayer"
+"$tmp/replayer" "$tmp/fx.raw" "$assets" | ffmpeg -v error -nostdin -f rawvideo -s 1280x720 -framerate 30 -pix_fmt bgra -i pipe:0 \
+ -vf 'scale=out_color_matrix=bt709:flags=lanczos,format=yuv420p' -c:v libx264 -preset fast -crf 17 -threads 6 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -n "$tmp/movie.mp4"
+ffmpeg -v error -nostdin -i "$tmp/movie.mp4" -f f32le -ar 44100 -ac 1 -i "$tmp/fx.raw" -ss 129.21 -i "$assets/Song.mp3" \
+ -filter_complex '[2:a]volume=0.56[t];[1:a][t]amix=inputs=2:duration=first:normalize=0,afade=t=in:d=0.2,afade=t=out:st=16.35:d=0.8[a]' \
+ -map 0:v -map '[a]' -c:v copy -c:a aac -b:a 192k -movflags +faststart -n "$name"
