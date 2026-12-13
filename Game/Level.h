@@ -1,5 +1,8 @@
 #pragma once
-#include "Engine.h"
+#include "../StageKit/Game.h"
+#include <array>
+#include <string>
+#include <vector>
 namespace Showdown {
 using namespace StageKit;
 enum Mode { Select=0, Live, Paused, Won, Lost };
@@ -10,7 +13,7 @@ struct PlayerType {
  float health,speed,recharge,power;
  int start;
 };
-constexpr PlayerType heroes[]={
+inline constexpr PlayerType heroes[]={
  {"CODEX","GUITAR","15% more damage",0x37f1ff,100,7.8,1.14,1.15,2},
  {"ROKO","VIOLIN","Quickest dash",0xff67c1,90,9.3,.71,1,3},
  {"CRASH","DRUMS","Heavy armour",0xffb337,135,7.0,1.29,1.03,0}
@@ -20,14 +23,15 @@ struct Gear {
  float interval,damage,impact,flight,heat;
  int count;
  unsigned color;
+ V origin; // Launch point in local musician space, before scaling and yaw.
 };
-constexpr Gear kit[]={
- {"Torque Wrench","High stagger",.47,44,38,.43,.155,1,0xffb541},
- {"3D Printer","Prints a shield",.118,11.6,5,.285,.047,1,0x58ffe0},
- {"Power Chord","Faster charge",.42,14,7,.357,.154,3,0xff9646},
- {"Volt Violin","Zaps fireballs",.245,22,12,.207,.089,1,0xe782ff},
- {"Rubber Duck","Flock repairs HP",.64,13,5,.65,.21,5,0xffe128},
- {"Keg Stand","Cools other gear",.825,86,49,.66,.279,1,0xffca65}
+inline constexpr Gear kit[]={
+ {"Torque Wrench","High stagger",.47,44,38,.43,.155,1,0xffb541,V(1.59,2.96,1.03)},
+ {"3D Printer","Prints a shield",.118,11.6,5,.285,.047,1,0x58ffe0,V(1.52,2.54,1.15)},
+ {"Power Chord","Faster charge",.42,14,7,.357,.154,3,0xff9646,V(2.143,2.114,1.053)},
+ {"Volt Violin","Zaps fireballs",.245,22,12,.207,.089,1,0xe782ff,V(2.273,1.863,.941)},
+ {"Rubber Duck","Flock repairs HP",.64,13,5,.65,.21,5,0xffe128,V(1.64,2.59,1.13)},
+ {"Keg Stand","Cools other gear",.825,86,49,.66,.279,1,0xffca65,V(1.57,2.61,.94)}
 };
 constexpr unsigned hazard=0xff3049,bonus=0x4bffb4,sky=0x2ae8ff;
 struct Shot {
@@ -53,7 +57,7 @@ struct Hazard {
 struct Pick { V p;float life;bool repair;};
 struct Number {V spot;float time;int amount;unsigned color;};
 struct World {
- Stage stage;
+ Stage stage{-9.45f,9.45f,-1.16f,8.32f};
  Dice dice;
  Effects effects;
  Mode mode=Select;
@@ -279,11 +283,11 @@ struct World {
    if(jam[i]&&heat[i]<.07)jam[i]=false;
   }
   if(in.primary&&shotCool<=0&&!jam[gear]){
-   Gear k=kit[gear];fired[gear]=true;
+   const Gear& k=kit[gear];fired[gear]=true;
    shotCool=k.interval*(fury>0?.78:1.);fire=1;sound(gear);
    if(fury<=0)heat[gear]=sat(heat[gear]+k.heat);
    if(heat[gear]>=1)jam[gear]=true;
-   V muzzle=Fighters::mouth(gear)*.64;
+   V muzzle=k.origin*.64;
    float a=yaw();
    V from=player+V(cosf(a)*muzzle.x+sinf(a)*muzzle.z,muzzle.y,-sinf(a)*muzzle.x+cosf(a)*muzzle.z);
    for(int i=0;i<k.count;i++){

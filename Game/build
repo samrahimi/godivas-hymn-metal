@@ -9,8 +9,8 @@ assets="$dst/Resources"
 icon="$scratch/Basilisk.iconset"
 mkdir -p "$assets" "$dst/MacOS" "$icon"
 cp Info.plist "$dst"
-cp ../Studio/{film.metal,Song.mp3,rhythm.bin} Screen.metal "$assets"
-cp -R ../Studio/Fonts "$assets/"
+cp ../Godiva/{Song.mp3,rhythm.bin} "$assets"
+cp -R ../Godiva/Fonts "$assets/"
 ./compile App.mm "$dst/MacOS/Basilisk"
 "$dst/MacOS/Basilisk" --bake
 for side in 16 32 128 256 512; do

@@ -7,10 +7,11 @@ int main(int argc,char**args){
   [NSApplication sharedApplication];
   FILE *out=fopen(args[1],"wb");if(!out)return 3;
   if(chdir(args[2])!=0)return 4;
+  Godiva::load();
   World g;Neon::Hud hud;hud.init();
-  StageKit::Renderer render;render.init(MTLCreateSystemDefaultDevice(),1280);
+  StageKit::Renderer render;render.init(MTLCreateSystemDefaultDevice(),1280,Godiva::atlas());
   render.paintUI=[&](CGContextRef ctx){hud.draw(ctx,g);};
-  auto target=render.make(1280,720,MTLPixelFormatBGRA8Unorm,2);
+  auto target=render.captureTarget();
   std::vector<unsigned char> rgb(1280*720*4);
   AudioGame::Bank effects;
   Pilot control(1,Casual);
@@ -25,7 +26,8 @@ int main(int argc,char**args){
    for(int step=0;step<4;step++){
     if(frame<0)g.tick(StageKit::Clock::step,{});
     else control.step(g,4*frame+step);
-    for(auto id:g.cues)effects.requests.fetch_or(1u<<id);g.cues.clear();
+    for(auto id:g.cues)effects.play(id);
+    g.cues.clear();
    }
    for(int i=0;i<6;i++)played[i]|=g.fired[i];
    if(g.phase!=phases){phases=g.phase;fprintf(stderr,"Phase %d at %.1f s\n",phases+1,g.elapsed);}

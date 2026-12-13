@@ -1,4 +1,5 @@
 #pragma once
+#include "Level.h"
 // Deterministic input policies for tests and optional offline replays.
 namespace Showdown {
 enum Strategy{ Idle, Stand, Strafe, Casual, Dodge };

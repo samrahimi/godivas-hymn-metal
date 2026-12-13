@@ -1,0 +1,29 @@
+#!/bin/zsh
+# The standard tests need Metal. Only --window opens a native window.
+set -euo pipefail
+cd "${0:A:h}"
+case "${1:-}" in
+  --cpu|--window|"") ;;
+  *) echo "Usage: ./test [--cpu | --window]" >&2; exit 1;;
+esac
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/stagekit.XXXXXXXX")
+trap 'rm -rf -- "$tmp"' EXIT
+xcrun clang++ -std=c++17 -O2 -Wall -Wextra -Werror tests/simulation.cpp -o "$tmp/simulation"
+"$tmp/simulation"
+./compile tests/audio.cpp -o "$tmp/audio"
+"$tmp/audio"
+if [[ "${1:-}" == --cpu ]]; then exit 0; fi
+./compile tests/render.cpp -o "$tmp/render"
+./compile examples/Orbit.cpp -o "$tmp/orbit"
+./compile examples/Relay.cpp -o "$tmp/relay"
+# No implicit current-directory requirements for audio, fonts or shaders.
+(cd "$tmp" && ./render && ./orbit 256 0.2 1 30 1.5 > frame.raw)
+[[ $(wc -c < "$tmp/frame.raw") -eq $((256*144*4)) ]]
+if "$tmp/orbit" 256 0 4 30 1.5 0.2 > /dev/null 2>&1; then
+  echo "The renderer accepted a partial list of timestamps" >&2; exit 1
+fi
+echo "Both C++ starters compiled and the standalone export passed."
+if [[ "${1:-}" == --window ]]; then
+  ./compile tests/window.cpp -o "$tmp/live"
+  (cd "$tmp" && ./live)
+fi

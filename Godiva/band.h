@@ -1,8 +1,10 @@
 #pragma once
+#include "../StageKit/Scene.h"
 // The three house musicians. Positions below are in local puppet space,
 // with the soles on Y=0. Articulation follows the live beat/voice tracks.
 namespace houseband {
-const M black(0x141627,.42,.30), glass(0x061325,.29,.20), rubber(0x11101d,.05,.59),
+using namespace StageKit;
+inline const M black(0x141627,.42,.30), glass(0x061325,.29,.20), rubber(0x11101d,.05,.59),
         ivory(0xffedd3,.18,.26), pearl(0xfffbef,.16,.23), brass(0xf8b953,.72,.21),
         copper(0xc36930,.64,.27), silver(0xdce6ee,.82,.21), lead(0x454259,.68,.26),
         carbon(0x211f2c,.58,.25), red(0xe6222e,.35,.23), wine(0x791329,.42,.27),
@@ -70,23 +72,23 @@ struct Motion {
  V world(V p)const{return base+turn(yaw(pitch(p,lean),turnY),tilt);}
  V local(V p)const{return pitch(yaw(turn(p-base,-tilt),-turnY),-lean);}
 };
-void terminal(V o,float r,M glow) {
+inline void terminal(V o,float r,M glow) {
  crossbar(o+V(-.78*r,.65*r,0),o+V(-.09*r,0,0),.28*r,.041,glow,.013);
  crossbar(o+V(-.78*r,-.65*r,0),o+V(-.09*r,0,0),.28*r,.041,glow,.013);
  box(o+V(.59*r,-.63*r,0),V(.83*r,.27*r,.041),glow,.013);
 }
-void starscrew(V o,float r) {
+inline void starscrew(V o,float r) {
  rod(o-V(0,0,.019),o+V(0,0,.011),r,silver);
  push();move(o+V(0,0,.012));rz(.7);box(V(),V(1.24*r,.36*r,.008),black,.002);pop();
 }
-void dial(V o,float r,M mat) {
+inline void dial(V o,float r,M mat) {
  push();move(o);
  rod(V(0,0,-.05),V(0,0,.025),r,carbon);
  ring(V(0,0,.025),r*.85,r*.105,brass);
  rod(V(0,0,.025),V(0,0,.039),r*.64,mat);
  pop();
 }
-void tassels(int s,const Motion& k) {
+inline void tassels(int s,const Motion& k) {
  // Duplex copper-traced braids, pinned at the headphones.
  V p=V(.76*s,.03,-.17);
  for (int i=0;i<7;i++) {
@@ -100,7 +102,7 @@ void tassels(int s,const Motion& k) {
  }
  cone(p,p+V(.08*s,-.26,.06),.11,.015,violet);
 }
-void eyes(const Motion& k,const Paint& p) {
+inline void eyes(const Motion& k,const Paint& p) {
  float blink=fmodf(t+k.id*.82f,3.56f);
  blink=smooth(.014,.092,fabsf(blink-.2f));
  float punch=max(k.held,.92f*window(206.74,207.62));
@@ -146,7 +148,7 @@ void eyes(const Motion& k,const Paint& p) {
    box(V(j*.048f*width,y,.646),V(.039f*width,h,.027f),p.light,.011);
  }
 }
-void helm(const Motion& k,const Paint& p) {
+inline void helm(const Motion& k,const Paint& p) {
  int id=k.id;
  push();
  move(0,1.801f+.042f*cosf(k.phase-.92f)+.031f*k.held,.015f);
@@ -261,13 +263,13 @@ void helm(const Motion& k,const Paint& p) {
  }
  pop();
 }
-void piston(V a,V z,M coat,float r) {
+inline void piston(V a,V z,M coat,float r) {
  rod(a,z,r*.68,silver);
  cone(mix(a,z,.154),mix(a,z,.676),r,r*.89f,coat);
  rod(mix(a,z,.524),mix(a,z,.609),r*.981f,brass);
  rod(mix(a,z,.177),mix(a,z,.241),r*1.017f,black);
 }
-void legs(const Motion& k,const Paint& p) {
+inline void legs(const Motion& k,const Paint& p) {
  for(int s:{-1,1}) {
    float step= .13f*k.stomp*(s<0?1.f:0.f);
    if(k.act==2&&s==1)step+=.115f*powf(.5f+.5f*sinf(k.phase*.5f),5.f);
@@ -296,7 +298,7 @@ void legs(const Motion& k,const Paint& p) {
    pop();
  }
 }
-void jacket(const Motion& k,const Paint& p) {
+inline void jacket(const Motion& k,const Paint& p) {
  int id=k.id;
  // Trouser belt, accordion spine and tunic.
  box(V(0,-.006,0),V(.841,.38,.57),p.low,.15);
@@ -348,7 +350,7 @@ void jacket(const Motion& k,const Paint& p) {
    }
  }
 }
-V relaxedElbow(int s,V hand,float twist,const Motion& k) {
+inline V relaxedElbow(int s,V hand,float twist,const Motion& k) {
  // Choose the outward and down elbow solution for a sliding piston arm.
  V shoulder(s*.629,.843,.024);
  V delta=hand-shoulder;
@@ -358,7 +360,7 @@ V relaxedElbow(int s,V hand,float twist,const Motion& k) {
  float extra=max(.097f,sqrtf(max(.0f,.337f-reach*reach*.25f)));
  return shoulder+.489f*delta+bend*extra+V(0,.024f*sinf(k.phase+twist),-.024);
 }
-void linkedArm(int s,V elbow,V hand,const Paint& p){
+inline void linkedArm(int s,V elbow,V hand,const Paint& p){
  V shoulder(s*.629,.843,.024);
  V wrist=mix(elbow,hand,.856f);
  piston(shoulder,elbow,p.accent,.139);
@@ -374,11 +376,11 @@ void linkedArm(int s,V elbow,V hand,const Paint& p){
  rod(mix(elbow,wrist,.892),wrist,.177,brass);
  ball(wrist,.113,black);
 }
-void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
+inline void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
  linkedArm(s,relaxedElbow(s,hand,twist,k),hand,p);
 }
 enum Grip { CLOSED, HORNS, POINT, OFFER, FRETS, PICK, BOW, STICKS };
-void hand(V at,int s,float roll,float yrot,float xrot,Grip gesture,const Motion& k,const Paint& p) {
+inline void hand(V at,int s,float roll,float yrot,float xrot,Grip gesture,const Motion& k,const Paint& p) {
  push();move(at);ry(yrot);rz(roll);rx(xrot);
  if(gesture==FRETS||gesture==PICK||gesture==BOW)scale(.89);
  box(V(),V(.278,.231,.173),carbon,.063);
@@ -407,7 +409,7 @@ void hand(V at,int s,float roll,float yrot,float xrot,Grip gesture,const Motion&
  box(V(.01,.051,.063),V(.099,.104,.087),brass,.032);
  pop();pop();
 }
-void guestPose(const Motion& k,const Paint& p) {
+inline void guestPose(const Motion& k,const Paint& p) {
  for(int s:{-1,1}) {
    V target(.465*s,.168,.241);
    float roll=s*.38f;
@@ -443,7 +445,7 @@ void guestPose(const Motion& k,const Paint& p) {
    }
  }
 }
-void microphone(const Motion& k) {
+inline void microphone(const Motion& k) {
  // A ribbed chrome capsule on a hinged boom, just off the singer's left cheek.
  V anchor(-1.478,.098,1.521);
  V joint(-1.478,2.132,1.521);
@@ -471,7 +473,7 @@ void microphone(const Motion& k) {
  box(V(0,-.255,0),V(.41,.064,.068),silver,.031);
  pop();
 }
-void flyingV() {
+inline void flyingV() {
  // Layered enamel, bound edges and polar star insets.
  for(int s:{-1,1}) {
    V wing(s>0?-.973:-1.04,.503*s,0),root(.195,0,0);
@@ -531,7 +533,7 @@ void flyingV() {
    rod(V(-.363,y,.203),V(1.854,y*.86,.194),.0058,j%2==0?ivory:silver);
  }
 }
-V pickingElbow(const Motion& k,V center,float ang,V hand,float salute){
+inline V pickingElbow(const Motion& k,V center,float ang,V hand,float salute){
  // The guitar's upper wing is a hard obstacle between shoulder and strings.
  // Route the upper piston above its binding, then sweep the lower one in
  // front of the pickups. Both offsets follow the guitar in instrument space.
@@ -543,7 +545,7 @@ V pickingElbow(const Motion& k,V center,float ang,V hand,float salute){
  // Only release the elbow after the pick has cleared the upper horn.
  return mix(guide,relaxedElbow(-1,hand,0,k),smooth(.31f,.96f,salute));
 }
-void guitarist(const Motion& k,const Paint& p) {
+inline void guitarist(const Motion& k,const Paint& p) {
  float ang=.375f+.113f*sinf(k.phase*.25f+.248f)+.047f*cosf(k.phase)+k.solo*.641f+.104f*k.held;
  V center(-.278+.5*k.solo,.187+.033*sinf(k.phase)+.217*k.solo,.616+.043*k.swagger);
  auto point=[&](float x,float y,float z){return center+turn(V(x,y,z),ang);};
@@ -585,7 +587,7 @@ void guitarist(const Motion& k,const Paint& p) {
     cone(heel,tip,.06,.009,jade);
  }
 }
-void fiddle() {
+inline void fiddle() {
  // A gilded violin with a split waist, curled sound holes and a flamed tailpiece.
  M wood(0xda5e21,.20,.228), trim(0x642336,.37,.29);
  for(int i=0;i<2;i++) {
@@ -621,7 +623,7 @@ void fiddle() {
    rod(V(.031,y,.181),V(1.375,y,.151),.006,ivory);
  }
 }
-void fiddler(const Motion& k,const Paint& p) {
+inline void fiddler(const Motion& k,const Paint& p) {
  float ang=-.337f-.131f*sinf(k.phase*.25f-.8f)-.22f*k.sing+.216f*k.solo;
  V center(.483,.963-.165*k.sing+.052*sinf(k.phase),.569);
  auto point=[&](float x,float y,float z){return center+turn(V(x,y,z),ang);};
@@ -684,7 +686,7 @@ struct Tom {
    pop();
  }
 };
-void stand(V foot,float height) {
+inline void stand(V foot,float height) {
  rod(foot,foot+V(0,height,0),.029,silver);
  rod(foot+V(0,height*.54,0),foot+V(0,height*.61,0),.046,black);
  V base=foot+V(0,.399,0);
@@ -694,7 +696,7 @@ void stand(V foot,float height) {
    ball(toe,.046,rubber);
  }
 }
-void cymbal(V c,float r,float angle,int s,const Motion& k) {
+inline void cymbal(V c,float r,float angle,int s,const Motion& k) {
  push();move(c);
  rz(angle+.068*sinf(t*52+s)*(.4+.6*k.accent));rx(-.194);
  cone(V(0,-.017,0),V(0,.089,0),r,.198,brass);
@@ -705,7 +707,7 @@ void cymbal(V c,float r,float angle,int s,const Motion& k) {
  push();rx(PI*.5f);ring(V(0,0,.016),r,.018,copper);ring(V(0,0,-.019),r*.8,.009,copper);pop();
  pop();
 }
-void bassDrum(const Motion& k) {
+inline void bassDrum(const Motion& k) {
  V c(0,.842,1.207);
  push();move(c);
  rod(V(0,0,-.533),V(0,0,.492),.795,red);
@@ -743,7 +745,7 @@ void bassDrum(const Motion& k) {
  terminal(V(0,-.466,.024),.11,ice);
  pop();
 }
-void percussion(const Motion& k,const Paint& p) {
+inline void percussion(const Motion& k,const Paint& p) {
  bassDrum(k);
  stand(V(0,0,-.16),.81);
  rod(V(0,.78,-.16),V(0,.93,-.16),.434,black);
@@ -799,7 +801,7 @@ void percussion(const Motion& k,const Paint& p) {
    ball(tip,.043,ivory);
  }
 }
-void gown(const Motion& k) {
+inline void gown(const Motion& k) {
  M navy(0x24233f,.053,.54),velvet(0x522561,.14,.47);
  // Bell-shaped academic gown, pleated all around.
  push();scale(1,.989,.716);
@@ -822,7 +824,7 @@ void gown(const Motion& k) {
  dial(V(0,.407,.546),.154,brass);
  starscrew(V(0,.407,.585),.031);
 }
-void keyboard(const Motion& k,const Paint& p) {
+inline void keyboard(const Motion& k,const Paint& p) {
  M bezel(0xf4dfb2,.12,.39), key(0xf5e8d2,.14,.4);
  V c(0,1.2,.872);
  push();move(c);
@@ -859,7 +861,7 @@ void keyboard(const Motion& k,const Paint& p) {
    pop();
  }
 }
-void musician(int id,int action) {
+inline void musician(int id,int action) {
  Motion k(id,action);
  Paint p(id);
  legs(k,p);
@@ -881,4 +883,4 @@ void musician(int id,int action) {
  if(id==2&&action<3)percussion(k,p);
 }
 } // namespace houseband
-void band(int id,int action=0) { houseband::musician(id,action); }
+inline void band(int id,int action=0) { houseband::musician(id,action); }

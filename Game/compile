@@ -1,4 +1,5 @@
 #!/bin/zsh
-set -e
+set -eu
 cd "${0:A:h}"
-xcrun clang++ -O3 -std=c++17 -fobjc-arc "${1:-App.mm}" -framework Foundation -framework Cocoa -framework CoreGraphics -framework Metal -framework MetalKit -framework QuartzCore -framework AVFoundation -framework CoreText -o "${2:-.build/basilisk}"
+mkdir -p .build
+exec ../StageKit/compile "${1:-App.mm}" -o "${2:-.build/basilisk}"

@@ -14,7 +14,7 @@ assert abs(float(video['duration'])-209.16)<.03
 assert int(audio['channels'])==2
 def mono(path):
  return np.frombuffer(sp.check_output(['ffmpeg','-v','error','-xerror','-i',path,'-map','0:a:0','-ac','1','-ar','16000','-f','f32le','-']),dtype='<f4')
-raw=mono('Song.mp3')
+raw=mono(Path(__file__).resolve().parents[1] / "Godiva" / "Song.mp3")
 enc=mono(file)
 print('audio lengths after 16 kHz decoding',len(raw)/16000,len(enc)/16000)
 for at in (1,17,45,89,121,146,183,203):

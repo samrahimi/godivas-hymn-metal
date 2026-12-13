@@ -1,8 +1,10 @@
 // BASILISK | A serpentine, articulated parade automaton.
 // The entire rig is evaluated analytically at each frame, so cuts can jump in time.
 #pragma once
+#include "../StageKit/Scene.h"
 namespace Basi {
-static const M abyss(0x05182a,.48f,.23f), black(0x070512,.24f,.19f),
+using namespace StageKit;
+inline const M abyss(0x05182a,.48f,.23f), black(0x070512,.24f,.19f),
     jade(0x039774,.47f,.235f), pine(0x056357,.52f,.24f), mint(0x25d9a8,.44f,.245f),
     petrol(0x064057,.54f,.235f),
     copper(0xb64818,.73f,.225f), gold(0xffae31,.72f,.205f),
@@ -12,25 +14,25 @@ static const M abyss(0x05182a,.48f,.23f), black(0x070512,.24f,.19f),
     ice(0x72ffef,.14f,.245f,2.2f),
     amber(0xffb014,.20f,.27f,1.4f), light(0xfffded,.14f,.24f,2.5f);
 
-static V forward(float yaw,float pitch){
+inline V forward(float yaw,float pitch){
     return V(sinf(yaw)*cosf(pitch),-sinf(pitch),cosf(yaw)*cosf(pitch));
 }
-static void orient(V dir){
+inline void orient(V dir){
     ry(atan2f(dir.x,dir.z));
     rx(-atan2f(dir.y,sqrtf(dir.x*dir.x+dir.z*dir.z)));
 }
-static void leaf(V a,V c,float w,float h,M col,float roll=0){
+inline void leaf(V a,V c,float w,float h,M col,float roll=0){
     push(); move((a+c)*.5f);
     orient(c-a); rz(roll);
     ball(V(),V(w,h,len(c-a)*.5f),col);
     pop();
 }
-static V cubic(V a,V c,V d,V e,float u){
+inline V cubic(V a,V c,V d,V e,float u){
     float v=1-u;
     return a*(v*v*v)+c*(3*v*v*u)+d*(3*v*u*u)+e*(u*u*u);
 }
 // Tapered enamel filigree, whiskers, brows and antlers.
-static void curl(V a,V c,V d,V e,float r,float tip,M col,int n){
+inline void curl(V a,V c,V d,V e,float r,float tip,M col,int n){
     V p=a;
     float pr=r;
     for(int i=1;i<=n;i++){
@@ -42,10 +44,10 @@ static void curl(V a,V c,V d,V e,float r,float tip,M col,int n){
         p=q; pr=qr;
     }
 }
-static V cat(V p,V q,V r,V s,float v){
+inline V cat(V p,V q,V r,V s,float v){
     return q+((r-p)+((2*p-5*q+4*r-s)+(3*(q-r)+s-p)*v)*v)*(.5f*v);
 }
-static V flight(float u){
+inline V flight(float u){
     // A broad S across the skyline, then one close pass over the orchestra pit.
     static const V nodes[]={
         V(-11,13,-36),V(-17,8,-30),V(-19,5,-24),
@@ -64,7 +66,7 @@ struct Pose {
     float roll,gape,spirit,wink,lick;
 };
 
-static Pose gesture(int mode,float u){
+inline Pose gesture(int mode,float u){
     // Facial accents use the same drum and vocal envelopes as the musicians.
     Pose p;
     float counter=TAU*b*.125f, breather=sinf(TAU*b*.0625f);
@@ -116,7 +118,7 @@ static Pose gesture(int mode,float u){
 
 // Rolls of overlapping, enamelled armour on a dark flexible spine. One
 // independently oriented collar per vertebra, with a train of running lights.
-static void collar(int i,float u,float thick,float spacing){
+inline void collar(int i,float u,float thick,float spacing){
     float oscillate=.5f+.5f*sinf(.68f*i-PI*b);
     float flare=powf(oscillate,3.0f);
     M circuit(0x63fff1,.21f,.23f,.4f+2.5f*flare+.4f*kick);
@@ -141,7 +143,7 @@ static void collar(int i,float u,float thick,float spacing){
     pop();
 }
 
-static void tail(){
+inline void tail(){
     // Gold prongs around the jewel at the tail.
     cone(V(0,0,.37f),V(0,0,-.61f),.30f,.167f,electrum);
     ring(V(0,0,-.54f),.18f,.05f,cherry);
@@ -151,7 +153,7 @@ static void tail(){
     }
 }
 
-static void body(const Pose& p,int mode,float u){
+inline void body(const Pose& p,int mode,float u){
     constexpr int N=160, K=51;
     V spine[N+1],knots[15];
     float arc[N+1];
@@ -220,7 +222,7 @@ static void body(const Pose& p,int mode,float u){
     }
 }
 
-static void eye(const Pose& p,int side){
+inline void eye(const Pose& p,int side){
     float s=side;
     float raised=p.spirit;
     float lift=.055f*sinf(PI*b+.74f*s)+.074f*kick;
@@ -255,7 +257,7 @@ static void eye(const Pose& p,int side){
     pop();
 }
 
-static void horns(const Pose& p,int side){
+inline void horns(const Pose& p,int side){
     float s=side;
     // Swept antlers branch towards the upper rear. Stepped collars at their roots.
     push(); move(1.14f*s,1.39f,-.47f); rz(-.126f*s*(.7f+.3f*p.spirit));
@@ -275,7 +277,7 @@ static void horns(const Pose& p,int side){
     pop();
 }
 
-static void gill(const Pose& p,int side){
+inline void gill(const Pose& p,int side){
     float s=side;
     push(); move(1.51f*s,.066f,-.071f); ry(PI*.5f*s);
     ball(V(),V(.954f,.959f,.53f),pine);
@@ -308,7 +310,7 @@ static void gill(const Pose& p,int side){
     }
 }
 
-static void crown(){
+inline void crown(){
     // Raised central keel and a clockwork ruby set in the forehead.
     for(int i=0;i<4;i++){
         push(); move(0,1.30f-.15f*i,.48f-.54f*i); rx(.08f-.055f*i);
@@ -327,7 +329,7 @@ static void crown(){
     pop();
 }
 
-static void whisker(const Pose& p,int side){
+inline void whisker(const Pose& p,int side){
     float s=side;
     float wave=.23f*sinf(PI*.5f*b+.86f*s)+.072f*kick;
     V a(1.11f*s,.061f,2.557f), c(1.82f*s,-.23f,2.72f);
@@ -345,7 +347,7 @@ static void whisker(const Pose& p,int side){
     ball(a+V(.095f*s,.095f,.148f),.068f,ice);
 }
 
-static void nose(int side){
+inline void nose(int side){
     float s=side;
     // Upturned twin intake trumpets double as nostrils.
     push(); move(.467f*s,.331f,2.824f); ry(.255f*s); rx(-.46f); rz(-s*.15f);
@@ -359,7 +361,7 @@ static void nose(int side){
     for(int i=0;i<3;i++) ball(V((.78f+.132f*i)*s,.224f-.044f*i,2.906f-.126f*i),.056f,gold);
 }
 
-static void jaws(const Pose& p){
+inline void jaws(const Pose& p){
     ball(V(0,-.295f,1.67f),V(1.408f,.281f,1.494f),merlot);
     ball(V(0,-.169f,1.682f),V(1.461f,.293f,1.53f),gold);
     ball(V(0,.035f,1.665f),V(1.444f,.434f,1.514f),jade);
@@ -419,7 +421,7 @@ static void jaws(const Pose& p){
     pop();
 }
 
-static void head(const Pose& p){
+inline void head(const Pose& p){
     push(); move(p.pos); orient(p.dir); rz(p.roll);
     ball(V(0,.287f,-.224f),V(1.854f,1.47f,1.61f),pine);
     ball(V(0,.525f,.176f),V(1.736f,1.295f,1.565f),jade);
@@ -442,8 +444,8 @@ static void head(const Pose& p){
 }
 } // namespace Basi
 
-V basilisk(int mode,float u){
-    u=sat(u);
+inline StageKit::V basilisk(int mode,float u){
+    u=StageKit::sat(u);
     Basi::Pose pose=Basi::gesture(mode,u);
     Basi::body(pose,mode,u);
     Basi::head(pose);

@@ -6,14 +6,16 @@
 #include <chrono>
 #include <functional>
 #include <array>
-#include "../Studio/stage.h"
-#include "../Studio/mesh.h"
-#include "../Studio/band.h"
-#include "../Studio/basilisk.h"
-#include "../Studio/house.h"
+#include "../StageKit/Renderer.h"
+#include "../StageKit/Window.h"
+#include "../Godiva/Content.h"
+using namespace StageKit;
+using Godiva::skule, Godiva::varsityT;
+#include "../Godiva/band.h"
+#include "../Godiva/basilisk.h"
+#include "../Godiva/house.h"
 #include "Fighters.h"
 #include "Dragon.h"
-#include "MetalHost.h"
 #include "Sound.h"
 #include "Level.h"
 #include "Scene.h"

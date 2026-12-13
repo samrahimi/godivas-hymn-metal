@@ -11,3 +11,6 @@
 __pycache__/
 /frame-11286.png
 /band-only.png
+
+# Local build caches for StageKit and project tests
+.build/

@@ -4,7 +4,7 @@ namespace Bake {
 using namespace StageKit;
 using namespace Showdown;
 void capture(Renderer &r,NSString *file,int square=0){
- auto dest=r.make(r.W,r.H,MTLPixelFormatBGRA8Unorm,2);
+ auto dest=r.captureTarget();
  r.render(dest); r.wait();
  int w=square?square:r.W,h=square?square:r.H;
  std::vector<unsigned char> pixels(w*h*4);
@@ -18,7 +18,7 @@ void capture(Renderer &r,NSString *file,int square=0){
 }
 void icons(Renderer &r){
  for(int i=0;i<9;i++)@autoreleasepool{
-  reset(19.14);House::concertColors(1);
+  Godiva::begin(19.14);House::concertColors(1);
   cam.haze=0;cam.flare=0;cam.glow=.034;cam.exposure=.988;
   if(i<3){
    camera(V(-.28,3.37,5.9),V(0,2.57,0),25.9);
@@ -41,7 +41,7 @@ void icons(Renderer &r){
  }
 }
 void badge(Renderer &r){
- reset(187.43);
+ Godiva::begin(187.43);
  House::concertColors(1);cam.haze=.017;cam.exposure=.895;cam.glow=.092;
  camera(V(-2.19,.26,10.6),V(.31,.46,1.2),43);
  Dragon::draw({0,0,0},{4,1.44,9},0,.107,.65,0,0,0);

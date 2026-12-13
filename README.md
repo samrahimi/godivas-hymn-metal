@@ -10,7 +10,20 @@
 
 A robot band takes on Toronto, the evening news and forty beers. This is a 3D music video for a 2026 rewrite of the University of Toronto engineering drinking song. Both cuts run **3:29 at 1920 × 1080 and 60 fps**.
 
-[@samrahimi](https://github.com/samrahimi) directed the project and supplied the recording. OpenAI Codex wrote the renderer and the animation code. The performers, instruments, sets and effects are built in C++ and drawn directly through Apple Metal. The animation uses no Blender, game engine, image generator or video generator.
+[@samrahimi](https://github.com/samrahimi) directed the project and supplied the recording. OpenAI Codex wrote the renderer and the animation code. The performers, instruments, sets and effects are built in C++ and drawn directly through Apple Metal. The original film was built directly on Metal without Blender, a third-party game engine or generative image and video tools.
+
+## Build something new
+
+[**StageKit**](StageKit/README.md) is the reusable C++17 and Metal library shared by the film and [Basilisk Breakdown](Game/README.md), a playable rooftop boss fight. Start with the [mechanical sculpture](StageKit/examples/Orbit.cpp) or the [marble game](StageKit/examples/Relay.cpp). The library and both starters can be copied together into a separate project.
+
+| Folder | Responsibility |
+| --- | --- |
+| [StageKit](StageKit) | Metal rendering, offline export, native window, input, simulation, audio and tests |
+| [Godiva](Godiva/README.md) | Shared musicians, dragon, skyline, insignia, music and typefaces |
+| [Studio](Studio/README.md) | Film editing, sets, choreography, cover and encoding |
+| [Game](Game/README.md) | Playable encounter, characters, controls, HUD, effects and replays |
+
+The film and game each depend on StageKit and Godiva. Each can be built without the other. The original cut remains a separate archival snapshot.
 
 ## Rebuild the shot above
 
@@ -32,15 +45,15 @@ The [script](reproduce-frame) compiles the renderer, evaluates the scene at 188.
 | Start here | What to look for |
 | --- | --- |
 | [Beat map](Studio/rhythm.py) and [edit timeline](Studio/show.h#L203) | Audio envelopes drive movement. Time in the recording selects the shot and camera. |
-| [Mesh construction](Studio/mesh.h) and [scene primitives](Studio/stage.h) | Rounded boxes, spheres, cylinders and rings become thousands of articulated parts. |
-| [Guitarist](Studio/band.h#L546) and [basilisk](Studio/basilisk.h) | The strumming arm follows the instrument. Segments of the dragon pose along a moving spine. |
+| [Mesh construction](StageKit/src/Mesh.h) and [scene primitives](StageKit/Scene.h) | Rounded boxes, spheres, cylinders and rings become thousands of articulated parts. |
+| [Guitarist](Godiva/band.h#L548) and [basilisk](Godiva/basilisk.h) | The strumming arm follows the instrument. Segments of the dragon pose along a moving spine. |
 | [The foundry](Studio/drinks.h), [news desk](Studio/satire.h) and [campus rivalry](Studio/rivalry.h) | A hydraulic press, a wrecking ball, a pension heist and two clockwork pups. |
-| [Metal command encoding](Studio/main.mm) and [shaders](Studio/film.metal) | Instanced drawing, shadow maps, reflections, ambient occlusion, stage lighting and bloom. |
+| [Metal command encoding](StageKit/src/Pipeline.mm) and [shaders](StageKit/film.metal) | Instanced drawing, shadow maps, reflections, ambient occlusion, stage lighting and bloom. |
 | [Movie export](Studio/movie) | Three time samples per frame. Raw frames stream straight to FFmpeg for H.264 video and stereo AAC. |
 
 ## Render the full film
 
-Start with an unmodified checkout. The audio, computed beat map, bundled fonts and insignia are included. [Studio notes](Studio/README.md) cover the system fonts, artwork sources, preview commands and scene files.
+Start with an unmodified checkout. The audio, computed beat map, bundled fonts and insignia are included. [Shared content notes](Godiva/README.md) cover the fonts and artwork. [Studio notes](Studio/README.md) describe the preview commands and scene files.
 
 ```sh
 cd Studio

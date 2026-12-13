@@ -1,6 +1,6 @@
-#include "band.h"
-#include "basilisk.h"
-#include "house.h"
+#include "../Godiva/band.h"
+#include "../Godiva/basilisk.h"
+#include "../Godiva/house.h"
 using namespace House;
 void scene(){
  concertColors(1);

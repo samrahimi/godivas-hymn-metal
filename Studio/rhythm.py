@@ -1,5 +1,7 @@
+from pathlib import Path
 import numpy as np, subprocess, sys
-x=np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i','Song.mp3','-map','0:a','-ar','16000','-ac','1','-f','f32le','-']),dtype='f')
+assets = Path(__file__).resolve().parents[1] / "Godiva"
+x=np.frombuffer(subprocess.check_output(['ffmpeg','-loglevel','error','-i',assets / "Song.mp3",'-map','0:a','-ar','16000','-ac','1','-f','f32le','-']),dtype='f')
 h=80
 N=1024
 F=np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(np.pad(x,N//2),N)[::h]*np.hanning(N).astype('f')))
@@ -41,5 +43,5 @@ kick=decay((onset(k)*.72+.28*nr(k))**1.6,.94)
 sn=decay((onset(top)*.45+.35*onset(s)+.2*att)**1.3,.953)
 energy=nr(filt(allF,31))
 voice=nr(filt(v,17))**1.6
-np.column_stack((be,kick,sn,energy,voice)).astype('<f4').tofile('rhythm.bin')
+np.column_stack((be,kick,sn,energy,voice)).astype('<f4').tofile(assets / "rhythm.bin")
 print(list(zip(times,beats)))

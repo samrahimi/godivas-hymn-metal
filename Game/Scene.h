@@ -247,7 +247,7 @@ void battle(const World&g){
  pop();
 }
 void draw(const World&g){
- reset(fmodf(g.mode==Select?g.menuTime+11:g.audioTime,209.16f));
+ Godiva::begin(fmodf(g.mode==Select?g.menuTime+11:g.audioTime,209.16f));
  if(g.mode==Select)menu(g);else battle(g);
  if(nstack)abort();
 }

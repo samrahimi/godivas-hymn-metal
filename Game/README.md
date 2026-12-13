@@ -36,7 +36,7 @@ Red marks show where attacks will land. Leave the marked lanes and circles, or d
 
 ## Build and test on macOS
 
-Keep `Game` beside `Studio` in the project. The build uses Xcode Command Line Tools and the macOS frameworks. Run from this folder on a Mac with Metal.
+Keep `Game` beside [StageKit](../StageKit/README.md) and [Godiva](../Godiva/README.md). The build uses Xcode Command Line Tools and the macOS frameworks. Run from this folder on a Mac with Metal.
 
 ```sh
 ./build
@@ -44,7 +44,7 @@ Keep `Game` beside `Studio` in the project. The build uses Xcode Command Line To
 open "Basilisk Breakdown.app"
 ```
 
-The build compiles the native app, renders the portraits and icon with Metal, bundles the music, fonts and shaders, and applies an ad hoc local signature. The resulting app can move outside the source folder. It is built for the host Mac architecture and has no Apple notarization.
+The build compiles the native app, renders the portraits and icon with Metal, embeds the Metal source in the executable, bundles the music and fonts, and applies an ad hoc local signature. The resulting app can move outside the source folder. It is built for the host Mac architecture and has no Apple notarization.
 
 `./test` exercises movement, timing, collision detection, character abilities, all 18 character and gear combinations, both difficulty settings and the end states without opening a window. Scripted outcomes are regression checks, not predictions of player performance.
 
@@ -59,15 +59,16 @@ The silent smoke test opens a 190-frame live Metal window, exercises control act
 
 | Files | Responsibility |
 | --- | --- |
-| `Engine.h` | Input state, 120 Hz simulation clock, floor bounds, collision helpers, deterministic random values and particles |
-| `MetalHost.h`, `Screen.metal` | Real-time variant of the film renderer. Three in-flight frame buffers, instanced geometry, shadows, reflections, lighting, bloom, edge smoothing and HUD compositing |
-| `App.mm` | Native MetalKit window, keyboard and mouse, focus handling, audio routing, best times and app lifecycle |
+| [StageKit/Game.h](../StageKit/Game.h) | Input state, 120 Hz simulation clock, floor bounds, collision helpers, deterministic random values and particles |
+| [StageKit/Renderer.mm](../StageKit/Renderer.mm), [Pipeline.mm](../StageKit/src/Pipeline.mm) | Shared Metal renderer and real-time presentation. Three in-flight frame buffers, instanced geometry, shadows, reflections, lighting, bloom, edge smoothing and HUD compositing |
+| [StageKit/Window.mm](../StageKit/Window.mm) | Native MetalKit window, event dispatch, fixed-step loop and focus handling |
+| `App.mm` | Control bindings, pause and retry behaviour, audio routing and best times |
 | `Level.h` | Player stats, attacks, heat, pickups, collision rules, boss phase timelines and victory conditions |
 | `Scene.h`, `Dragon.h`, `Fighters.h` | Arena, cameras, telegraphs, animated enemy, musician poses and projectiles |
 | `Interface.h`, `Bake.h` | Core Graphics and Core Text interface, hit testing and Metal-rendered portraits |
-| `Sound.h` | Music playback and 19 synthesized sound cues |
+| [StageKit/Audio.h](../StageKit/Audio.h), `Sound.h` | Music playback and mixing in StageKit, 19 game-specific synthesized cues in Sound.h |
 | `Playtest.h`, `check.cpp`, `Replay.mm` | Reproducible input sequences, simulation tests and replay rendering |
 
 To tune the fight, start with the `heroes` and `kit` tables and the attack sequence in `World::warn`. To build another encounter, keep the renderer, clock and inputs, then supply a new world update and scene. The example separates `World::tick` from `Rooftop::draw` so the same rules work in a live window, a terminal test and an offline replay.
 
-The engine uses the original [Studio](../Studio/README.md) meshes, Metal shaders, stage primitives, musician and Basilisk geometry, typography and beat data. The recording is credited to sociopathichamster ft. Roko & The Basilisk. Font licenses and insignia sources are in the Studio folder.
+For a new game independent of the concert, start from [Relay](../StageKit/examples/Relay.cpp). For a new encounter with the same cast, use the [shared models](../Godiva/README.md). The recording is credited to sociopathichamster ft. Roko & The Basilisk. Font licenses and insignia sources are in the Godiva folder.

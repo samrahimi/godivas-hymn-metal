@@ -1,10 +1,5 @@
 // Combat regression tests. No renderer, sound output, or recorded input required.
-#include "../Studio/stage.h"
-#include "../Studio/band.h"
-#include "../Studio/basilisk.h"
-#include "../Studio/house.h"
-#include "Fighters.h"
-#include "Level.h"
+#include <cstdio>
 #include <cstdlib>
 #include "Playtest.h"
 

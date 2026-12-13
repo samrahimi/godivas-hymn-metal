@@ -1,28 +1,30 @@
 #pragma once
+#include "band.h"
 namespace House {
-const M iron(0x141428,.57,.32),piano(0x0d0d18,.28,.23),gun(0x33304a,.69,.31),brass(0xb67338,.78,.28),gold(0xffbf57,.76,.195),cream(0xffedc1,.3,.23),silver(0xcdd1db,.84,.23),
+using namespace StageKit;
+inline const M iron(0x141428,.57,.32),piano(0x0d0d18,.28,.23),gun(0x33304a,.69,.31),brass(0xb67338,.78,.28),gold(0xffbf57,.76,.195),cream(0xffedc1,.3,.23),silver(0xcdd1db,.84,.23),
  wine(0x570a21,.25,.34),red(0xd01531,.4,.23),blue(0x183657,.45,.38),teal(0x008280,.45,.27);
-M emit(unsigned c,float k=2.5){return M(c,.09,.28,k);}
-const M glow=emit(0xffb640,2.65),ivory=emit(0xffe3a0,2),ruby=emit(0xff251b,1.95),ice=emit(0x4beaff,2.35);
-float beat(float freq=1,float phase=0){return sinf(b*TAU*freq+phase);}
-float ramp(float a,float z){return sat((t-a)/(z-a));}
-float ease(float a,float z){return smooth(a,z,t);}
-float out(float a,float z){return 1-powf(1-ramp(a,z),3);}
-float punch(float a,float rate=5){return t<a?0:expf((a-t)*rate);}
-float popin(float a,float z){float f=ramp(a,z);return 1-powf(1-f,3)*cosf(6.4f*f);}
-float thud(){return expf(-5*fract(b));}
-void disk(V p,float r,float d,M m){rod(p-V(0,0,d*.5),p+V(0,0,d*.5),r,m);}
-void flat(V p,float r,float w,M m){push();move(p);rx(PI*.5);ring({},r,w,m);pop();}
-void slat(V p,V size,float angle,M m,float bevel=.02){push();move(p);rz(angle);box({},size,m,bevel);pop();}
-void emblem(float r,M mat){
+inline M emit(unsigned c,float k=2.5){return M(c,.09,.28,k);}
+inline const M glow=emit(0xffb640,2.65),ivory=emit(0xffe3a0,2),ruby=emit(0xff251b,1.95),ice=emit(0x4beaff,2.35);
+inline float beat(float freq=1,float phase=0){return sinf(b*TAU*freq+phase);}
+inline float ramp(float a,float z){return sat((t-a)/(z-a));}
+inline float ease(float a,float z){return smooth(a,z,t);}
+inline float out(float a,float z){return 1-powf(1-ramp(a,z),3);}
+inline float punch(float a,float rate=5){return t<a?0:expf((a-t)*rate);}
+inline float popin(float a,float z){float f=ramp(a,z);return 1-powf(1-f,3)*cosf(6.4f*f);}
+inline float thud(){return expf(-5*fract(b));}
+inline void disk(V p,float r,float d,M m){rod(p-V(0,0,d*.5),p+V(0,0,d*.5),r,m);}
+inline void flat(V p,float r,float w,M m){push();move(p);rx(PI*.5);ring({},r,w,m);pop();}
+inline void slat(V p,V size,float angle,M m,float bevel=.02){push();move(p);rz(angle);box({},size,m,bevel);pop();}
+inline void emblem(float r,M mat){
  for(int k:{-1,1})slat(V(-.31*r,.275*k*r,0),V(.954*r,.251*r,.14*r),-.73*k,mat,.039*r);
  box({.528f*r,-.502f*r,0},{.872f*r,.228f*r,.14f*r},mat,.039*r);
 }
-void sign(string s,V p,float w,float h,M face,M side,int font=0,float depth=.07){
+inline void sign(string s,V p,float w,float h,M face,M side,int font=0,float depth=.07){
  for(int i=0;i<8;i++)label(s,p-V(0,0,depth*(8-i)/8),w,h,side,font);
  label(s,p,w,h,face,font);
 }
-void wheel(float r,int count,float width,M m,float angle){
+inline void wheel(float r,int count,float width,M m,float angle){
  push();rz(angle);
  ring({},r*.89,r*.106,m);
  for(int i=0;i<count;i++){
@@ -38,7 +40,7 @@ void wheel(float r,int count,float width,M m,float angle){
  disk({0,0,width*.58f},r*.106,width*.28,iron);
  pop();
 }
-void palette(int mode){
+inline void palette(int mode){
  cam.dof=1.25;
  cam.exposure=.79+.025f*thud()+.015*kick;
  cam.haze=.039;cam.flare=.096;cam.glow=.088;
@@ -62,14 +64,14 @@ void palette(int mode){
   cam.fill={.15,.61,.79};cam.rim={2.4,.32,.07};
  }
 }
-unsigned colorA=0xff2944,colorB=0x1bddff;
-void concertColors(int mode){
+inline unsigned colorA=0xff2944,colorB=0x1bddff;
+inline void concertColors(int mode){
  palette(mode);
  unsigned a[]={0xff2535,0xfe198b,0xff3a0e,0x6043ff,0xf33064};
  unsigned d[]={0xffb744,0x08deff,0xffb825,0x0effdc,0xffac31};
  colorA=a[mode];colorB=d[mode];
 }
-void tower(V p,float h,float w,int id){
+inline void tower(V p,float h,float w,int id){
  push();move(p);ry((rand1(661+id)-.5f)*.86);
  M stone(0x0c1023,.44,.6);
  box(V(0,h/2,0),V(w,h,w),stone);
@@ -98,7 +100,7 @@ void tower(V p,float h,float w,int id){
  }
  pop();
 }
-void toronto(float towerX=-13,float shift=0){
+inline void toronto(float towerX=-13,float shift=0){
  cam.stars=1.32;
  push();move(shift,-12,-28);
  for(int j=-13;j<=13;j++){
@@ -132,13 +134,13 @@ void toronto(float towerX=-13,float shift=0){
  pop();
  pop();
 }
-void emitter(V p,V dir,unsigned c,float power,float angularWidth=.07){
+inline void emitter(V p,V dir,unsigned c,float power,float angularWidth=.07){
  V n=norm(dir);
  rod(p,p+n*.49,.216,iron);rod(p+n*.38,p+n*.56,.238,brass);
  rod(p+n*.56,p+n*.585,.19,emit(c,4*power));
  beam(p+n*.59,dir,angularWidth,c,power);
 }
-void spotlights(float z=-5.6f,float power=1,int count=6){
+inline void spotlights(float z=-5.6f,float power=1,int count=6){
  for(int k:{-1,1})for(int j=0;j<count;j++){
   float a=.4+.5*beat(.0625,j*.58)+.12*beat(.25,j);
   V pos(k*(2.2+j*1.42),.15,z+.23*j);
@@ -146,7 +148,7 @@ void spotlights(float z=-5.6f,float power=1,int count=6){
   emitter(pos,aim,j%2?colorA:colorB,power*(.20+.22*thud()+.083*beat(.5,j)),.046+.022*beat(.125,j));
  }
 }
-void sparks(V p,float power,int seed=0,float h=1){
+inline void sparks(V p,float power,int seed=0,float h=1){
  if(power<.05)return;
  push();move(p);
  for(int i=0;i<86;i++){
@@ -159,7 +161,7 @@ void sparks(V p,float power,int seed=0,float h=1){
  beam({0,.04,0},{0,1,0},.09,0xff6f08,power*.5);
  pop();
 }
-void confetti(int n,float height=16,float drift=0){
+inline void confetti(int n,float height=16,float drift=0){
  unsigned cols[]={0xffce49,0xf51a47,0x1ce9dc,0xfe629b,0xfff2d6};
  for(int i=1;i<=n;i++){
   float k=t*(.13+.17*rand1(i+57));
@@ -170,7 +172,7 @@ void confetti(int n,float height=16,float drift=0){
   pop();
  }
 }
-void fireworks(V p,float dt,int seed,unsigned col,float scl=1){
+inline void fireworks(V p,float dt,int seed,unsigned col,float scl=1){
  if(dt<-.72||dt>2.05)return;
  push();move(p);scale(scl);
  if(dt<0){rod(V(0,dt*40,0),V(0,dt*40-3.5,0),.09,ivory);pop();return;}
@@ -187,10 +189,10 @@ void fireworks(V p,float dt,int seed,unsigned col,float scl=1){
  }
  pop();
 }
-void pyros(float time){
+inline void pyros(float time){
  for(int j=0;j<7;j++)fireworks(V((j%2?1:-1)*(10+rand1(j*31)*16),8+rand1(j+233)*14,-17-j%3*4),t-time-j*.72,j,j%3==1?0x4fffff:j%3==2?0xff2658:0xffab37,1.23);
 }
-void deco(float w,float height){
+inline void deco(float w,float height){
  for(int k:{-1,1}){
   push();move(k*w,0,0);
   for(int j=0;j<5;j++){
@@ -205,7 +207,7 @@ void deco(float w,float height){
   pop();
  }
 }
-void marquee(bool end=false){
+inline void marquee(bool end=false){
  push();move(0,6,0);
  M bulb=emit(0xffcf65,3.1);
  disk({0,0,-1.13},6,.75,wine);
@@ -252,7 +254,7 @@ void marquee(bool end=false){
  for(int i=-3;i<4;i++)box(V(0,-3.28-(3-abs(i))*.26,-.33),V(16.0-3.6*(3-abs(i)),.21,.33),i%2?glow:brass);
  pop();
 }
-void soundCab(float h,float w){
+inline void soundCab(float h,float w){
  box(V(0,h/2,0),V(w,h,1.58),iron,.12);
  box(V(0,h/2,.79),V(w-.17,h-.17,.07),piano);
  for(int i=0;i<2;i++){
@@ -267,7 +269,7 @@ void soundCab(float h,float w){
  }
  for(int i:{-1,1})for(int j:{0,1})disk(V(i*(w*.5-.18),j?h-.16:.16,.859),.056,.062,silver);
 }
-void turntable(bool roof,bool riser=true){
+inline void turntable(bool roof,bool riser=true){
  float R=roof?8.8f:11.f;
  rod(V(0,-1.27,0),V(0,-.19,0),R,iron);
  rod(V(0,-.21,0),V(0,-.066,0),R-.05,brass);
@@ -294,7 +296,7 @@ void turntable(bool roof,bool riser=true){
   for(int i=0;i<4;i++)flat({0,.11f+i*.122f,-2.41},2.87,.031,i==1?emit(colorA):gold);
  }
 }
-void theater(int code=0){
+inline void theater(int code=0){
  box({0,6,-12.3},{65,26,1},piano);
  for(int i=-43;i<=43;i++){
   float x=i*.57;
@@ -344,12 +346,12 @@ void theater(int code=0){
   pop();
  }
 }
-void performers(int a,int f,int d,float spacing=3.17,float front=.93){
+inline void performers(int a,int f,int d,float spacing=3.17,float front=.93){
  if(d>=0){push();move(0,.56,-2.41);band(2,d);pop();}
  if(a>=0){push();move(f<0?0:-spacing,0,front);ry(f<0?0:.126);band(0,a);pop();}
  if(f>=0){push();move(a<0?0:spacing,0,front-.35f);ry(a<0?0:-.186);band(1,f);pop();}
 }
-void stadium(bool roof,int a=0,int f=0,int d=0,int code=0,float pyro=0,float brightness=1){
+inline void stadium(bool roof,int a=0,int f=0,int d=0,int code=0,float pyro=0,float brightness=1){
  if(roof){toronto();cam.haze=.023;cam.stars=1.6;}
  else theater(code);
  turntable(roof,d>=0);

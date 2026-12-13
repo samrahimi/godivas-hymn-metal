@@ -6,16 +6,6 @@ using namespace houseband;
 const M aqua(0x22ffc8,.13,.17,2.1), lemon(0xffcf1a,.14,.28,.17), duckOrange(0xff5010,.13,.28,.18),
         fizz(0xfff5d9,.14,.36,.29), beamBlue(0x43cfff,.17,.26,1.3), cobalt(0x1554bf,.34,.22),
         cherry(0xf92329,.34,.2,.12), heat(0xff3f16,.09,.26,2.2), beer(0xff8a05,.28,.21,.28);
-V mouth(int gear){
- switch(gear){
-  case 0: return V(1.59,2.96,1.03);
-  case 1: return V(1.52,2.54,1.15);
-  case 2: return V(2.143,2.114,1.053);
-  case 3: return V(2.273,1.863,.941);
-  case 4: return V(1.64,2.59,1.13);
-  default:return V(1.57,2.61,.94);
- }
-}
 void torque(bool mini){
  // Open jaws, a lit ratchet and a socket ring at the opposite end.
  ring({0,-.822,0},.179,.07,silver);

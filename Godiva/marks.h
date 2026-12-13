@@ -1,4 +1,5 @@
 #pragma once
+#include <CoreGraphics/CoreGraphics.h>
 #include "markpaths.h"
 namespace MarkPaths{
 template<size_t N> void paint(CGContextRef ctx,const Op (&a)[N],float radius=0,bool evenOdd=true){
@@ -16,7 +17,7 @@ template<size_t N> void paint(CGContextRef ctx,const Op (&a)[N],float radius=0,b
  CGContextSetLineWidth(ctx,radius*2);
  CGContextDrawPath(ctx,radius?(evenOdd?kCGPathEOFillStroke:kCGPathFillStroke):(evenOdd?kCGPathEOFill:kCGPathFill));
 }
-void cuts(CGContextRef ctx,int H,int cell){
+inline void cuts(CGContextRef ctx,int H,int cell){
  CGContextSetGrayFillColor(ctx,1,1);CGContextSetGrayStrokeColor(ctx,1,1);
  for(int i=0;i<3;i++){
   CGContextSaveGState(ctx);
