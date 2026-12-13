@@ -29,7 +29,7 @@ vertex Surf geometry(uint id[[vertex_id]],uint i[[instance_id]],constant Uniform
  }else if(kind==9||kind==10){
   p=(p-.25*n)*a.m.z+n*a.m.w;
  }else if(kind==11){
-  uv=(a.m.zw+float2(a.x.w,a.y.w)*(.5+float2(.5,-.5)*p.xy))/float2(16,18);
+  uv=(a.m.zw+float2(a.x.w,a.y.w)*(.5+float2(.5,-.5)*p.xy))/float2(24,32);
  }
  float3x3 R=float3x3(a.x.xyz,a.y.xyz,a.z.xyz);
  float3 world=R*p+a.p.xyz;

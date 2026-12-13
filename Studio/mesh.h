@@ -61,14 +61,38 @@ Mesh mesh(int id){
  }
  return m;
 }
+#include "marks.h"
+CTFontRef faceForSlot(int font){
+ static const char *files[]={nullptr,nullptr,"JetBrainsMono", "Graduate-Regular", "UnifrakturMaguntia-Book","CinzelDecorative-Black",nullptr};
+ int pt=font==5?108:font==4?118:138;
+ if(!files[font]){
+  CFStringRef name=font==0?CFSTR("AvenirNextCondensed-Bold"):font==1?CFSTR("IowanOldStyle-Bold"):CFSTR("AvenirNext-Bold");
+  return CTFontCreateWithName(name,pt,nullptr);
+ }
+ auto file=[NSString stringWithFormat:@"Fonts/%s.ttf",files[font]];
+ auto provider=CGDataProviderCreateWithFilename(file.fileSystemRepresentation);
+ if(!provider){NSLog(@"Missing font %@",file);abort();}
+ auto ref=CGFontCreateWithDataProvider(provider);
+ CTFontRef face=CTFontCreateWithGraphicsFont(ref,pt,nullptr,nullptr);
+ if(font==2){
+  auto desc=CTFontCopyFontDescriptor(face); auto tuned=CTFontDescriptorCreateCopyWithVariation(desc,(__bridge CFNumberRef)@(0x77676874),745); auto heavy=CTFontCreateCopyWithAttributes(face,pt,nullptr,tuned); CFRelease(tuned); CFRelease(desc);
+  if(heavy){CFRelease(face);face=heavy;}
+ }
+ CGFontRelease(ref);CGDataProviderRelease(provider);return face;
+}
 id<MTLTexture> makeAtlas(id<MTLDevice> gpu){
- constexpr int W=16*128,H=18*128;
+ constexpr int W=24*cell,H=32*cell;
  vector<unsigned char> pixels(W*H);
  auto cs=CGColorSpaceCreateDeviceGray();
  auto ctx=CGBitmapContextCreate(pixels.data(),W,H,8,W,cs,kCGImageAlphaNone);
  CGContextSetGrayFillColor(ctx,1,1);
- for(int font=0;font<3;font++){
-  CTFontRef face=CTFontCreateWithName(font==0?CFSTR("Impact"):font==1?CFSTR("Georgia-Bold"):CFSTR("Menlo-Bold"),92,nullptr);
+ for(int font=0;font<fontCount;font++){
+  CTFontRef face=faceForSlot(font);
+  if(getenv("FONTS")){CFStringRef n=CTFontCopyPostScriptName(face);CFShow(n);CFRelease(n);}
+  UniChar letterH='H'; CGGlyph capH;
+  CTFontGetGlyphsForCharacters(face,&letterH,&capH,1);
+  float cap=CTFontGetBoundingRectsForGlyphs(face,kCTFontOrientationHorizontal,&capH,nullptr,1).size.height;
+  float tracking[]={.048f,.021f,.015f,.024f,.009f,.022f,.043f};
   for(int l=0;l<96;l++){
    int i=l+96*font;
    UniChar ch=l+32;
@@ -76,13 +100,14 @@ id<MTLTexture> makeAtlas(id<MTLDevice> gpu){
    CTFontGetGlyphsForCharacters(face,&ch,&g,1);
    CGRect box=CTFontGetBoundingRectsForGlyphs(face,kCTFontOrientationHorizontal,&g,nullptr,1);
    float adv=CTFontGetAdvancesForGlyphs(face,kCTFontOrientationHorizontal,&g,nullptr,1);
-   float cap=CTFontGetCapHeight(face);
+   adv+=tracking[font]*cap;
    letters[i]={(float)box.origin.x,(float)box.origin.y,(float)box.size.width,(float)box.size.height,adv,cap};
-   CGPoint p=CGPointMake(i%16*128+4-box.origin.x,H-(i/16)*128-4-box.origin.y-box.size.height);
+   CGPoint p=CGPointMake(i%24*cell+4-box.origin.x,H-(i/24)*cell-4-box.origin.y-box.size.height);
    CTFontDrawGlyphs(face,&g,&p,1,ctx);
   }
   CFRelease(face);
  }
+ MarkPaths::cuts(ctx,H,cell);
  CGContextRelease(ctx);CGColorSpaceRelease(cs);
  auto desc=[MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR8Unorm width:W height:H mipmapped:YES];
  desc.usage=MTLTextureUsageShaderRead;

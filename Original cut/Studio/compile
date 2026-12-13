@@ -1,0 +1,4 @@
+#!/bin/zsh
+set -e
+cd "${0:A:h}"
+xcrun clang++ -O3 -std=c++17 -fobjc-arc main.mm -DSCENE="\"${1:-show}.h\"" -framework Foundation -framework Metal -framework CoreText -framework CoreGraphics -o "${1:-show}"

@@ -114,21 +114,28 @@ void rod(V a,V e,float r,M m){cone(a,e,r,r,m);}
 void tube(V a,V e,float r,M m){rod(a,e,r,m);ball(a,r,m);ball(e,r,m);}
 void ring(V c,float r,float s,M m){F4 p=cur.pt(c);put(angular(p,r)>.052?Donut:DonutLo,{cur.x,cur.y,cur.z,p},m,r,s);}
 struct Letter{float x,y,w,h,advance,cap;};
-Letter letters[288];
+constexpr int fontCount=7, cell=192;
+Letter letters[fontCount*96];
 void label(const string& str,V c,float w,float h,M m,int font=0){
  auto idx=[&](unsigned char v){return max(0,min(95,v-32))+96*font;};
  if(str.empty())return;
  float xmax=0,xmin=letters[idx(str.front())].x;
  for(char ch:str)xmax+=letters[idx(ch)].advance;
  Letter &last=letters[idx(str.back())];xmax+=last.x+last.w-last.advance;
- float dx=w/max(.1f,xmax-xmin),x=c.x-w*.5f-xmin*dx;
+ float dx=w/max(.1f,xmax-xmin),dy=h/max(1.f,last.cap);
+ // Keep each face near its natural proportions, centering within the plate.
+ if(str.size()>1&&font!=4){
+  dx=min(dx,dy*(font==5?1.115f:1.10f));
+  dy=min(dy,dx*(font==2?1.25f:1.19f));
+ }
+ float x=c.x-dx*(xmax+xmin)*.5f;
  for(char ch:str){
-  int i=idx(ch);Letter l=letters[i];float dy=h/l.cap;
+  int i=idx(ch);Letter l=letters[i];
   if(ch!=' '){
-   F4 p=cur.pt(V(x+(l.x+l.w*.5)*dx,c.y+(l.y+l.h*.5f)*dy-.5f*h,c.z));
+   F4 p=cur.pt(V(x+(l.x+l.w*.5)*dx,c.y+(l.y+l.h*.5f)*dy-.5f*dy*l.cap,c.z));
    Xform tr={cur.x*(l.w+8)*.5f*dx,cur.y*(l.h+8)*.5f*dy,cur.z,p};
-   tr.x.w=(l.w+8)/128; tr.y.w=(l.h+8)/128;
-   put(TextShape,tr,m,i%16,i/16);
+   tr.x.w=(l.w+8)/cell; tr.y.w=(l.h+8)/cell;
+   put(TextShape,tr,m,i%24,i/24);
   }
   x+=l.advance*dx;
  }
@@ -185,3 +192,5 @@ void reset(float seconds){
  auto sample=[&](int j){return mix(sound[i][j],sound[i+1][j],f);};
  b=sample(0);kick=sample(1);snare=sample(2);energy=sample(3);voice=sample(4);
 }
+
+#include "identity.h"

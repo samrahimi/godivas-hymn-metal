@@ -29,8 +29,8 @@ void office(int id){
   ring({0,0,.35},4.39,.046,id?glow:ruby);
   push();move(0,0,.54);rz(.321);ry(-t*.38);
   ball({},3.03,id?wine:blue);
-  for(int i=0;i<14;i++){ry(PI/14);ring({},3.07,.016,id?gold:emit(0x417be4,.54));}
-  for(int i=-5;i<6;i++)flat({0,i*.52f,0},sqrtf(9.4-i*i*.2704),.018,id?gold:emit(0x417be4,.54));
+  for(int i=0;i<(id?5:14);i++){ry(PI/(id?5:14));ring({},3.07,.016,id?wine:emit(0x417be4,.54));}
+  for(int i=-5;i<6;i++)flat({0,i*.52f,0},sqrtf(9.4-i*i*.2704),.018,id?wine:emit(0x417be4,.54));
   pop();pop();
   for(int j:{-1,1}){
    for(int i=0;i<4;i++)box(V((6.54+.28*i)*j,3,-3.68),V(.14,12,.12),i==0?ruby:brass);
@@ -56,7 +56,7 @@ void office(int id){
      float a=k*1.047;ball(p+V(.17*cosf(a),.17*sinf(a),0),.119,n%2?cream:red);
     }
     ball(p+V(0,0,.04),.135,gold);
-   }else label("T",{0,0,.36},1.48,1.91,cream,1);
+   }else varsityT({0,0,.36},2.014);
    pop();
   }
   if(id==1){
@@ -116,14 +116,6 @@ void office(int id){
   for(int j:{-1,1})emitter({5.55f*j,0,-2.14},{-.34f*j,1,.1},id==3?0xfe570d:t>181?0xff2615:0x16cfee,.33);
  }
 }
-void barSign(string s,string sub,float w=10){
- box({0,3.39,-2.8},{w,3.47,.36},brass,.175);
- box({0,3.39,-2.58},{w-.25f,3.22,.14},wine,.058);
- box({0,3.39,-2.49},{w-.44f,2.91,.072},iron);
- sign(s,V(0,3.55,-2.331),w-1.1,1.16,ivory,brass,0,.092);
- label(sub,{0,2.43,-2.3},w*.63,.381,ice,2);
- for(int j=0;j<=20;j++)ball(V((j-10)*(w-.613)*.05,4.744,-2.384),.068,(j+int(2*b))%3?glow:brass);
-}
 void stein(bool detail=true){
  M beer(0xfb8b06,.45,.21,.18);
  M foam(0xffedc9,.058,.433);
@@ -153,76 +145,11 @@ void stein(bool detail=true){
  if(detail){
   disk({0,.846,.59},.386,.079,brass);
   disk({0,.846,.64},.341,.047,wine);
-  label("T",{0,.844,.668},.42,.47,cream,1);
+  varsityT({0,.844,.668},.545);
   for(int i=0;i<17;i++){
    float y=fract(t*1.72+rand1(i)),a=i*2.4;
    ball({.426f*cosf(a),1.63f+.88f*y,.51f*sinf(a)},.039*(1-y),glow);
   }
- }
-}
-void toast(float start,float span){
- float u=ramp(start,start+span),f=out(start,start+.37*span)-ease(start+span*.49,start+span);
- for(int j:{-1,1}){
-  push();move(j*(2.74-1.88*f),.72+1.76*f,-.13*j);
-  rz(j*(.273*f-.14));if(j<0)ry(-.45);
-  stein();pop();
- }
- float dt=t-(start+.30*span);
- if(dt>0&&dt<1.1){
-  for(int i=0;i<131;i++){
-   float ang=i*2.39996,r=rand1(i)*5.4;
-   V p(sinf(ang)*r*dt,4.+dt*(rand1(i*34)*6-8*dt),cosf(ang)*r*dt);
-   if(p.y>0)ball(p,.028+rand1(i+51)*.067,i%3?cream:glow);
-  }
- }
-}
-void beers(float start,int mode){
- float h=t-start;
- if(mode==0){
-  for(int j=0;j<4;j++)for(int k=0;k<10;k++){
-   float lag=j*.23+fabs(k-4.5)*.036;
-   float e=popin(start+lag,start+lag+.291f);
-   if(e<.002)continue;
-   float y=.035f+j*.42;
-   push();move((k-4.5)*1.02,y,-j*1.24);scale(.60*e);ry(.31+beat(.25,k)*.36);stein(false);pop();
-   box(V((k-4.5)*1.02,y-.27,-j*1.24),V(1.019,.522,1.237),wine);
-   box(V((k-4.5)*1.02,y-.06,-j*1.24+.615),V(1.02,.056,.054),gold);
-  }
-  push();move(0,1.31,-1.95);barSign("40 BEERS","ENGINEERING  /  CLASS OF '26",10.5);pop();
- }else{
-  for(int j=0;j<4;j++)for(int k=0;k<10;k++){
-   float a=(k+j*.36)*TAU/10+h*(.84+j*.35);
-   push();move(cosf(a)*(6-j*.83),.3+j*1.33+.22*beat(.5,k),sinf(a)*(6-j*.83)-2.24);
-   ry(.2*beat(.25,k)-.4);scale(.55);rz(.18*beat(.5,a));stein(false);pop();
-  }
-  push();move(0,2.11,-2.32);scale(1.94);ry(h*1.11);stein();pop();
- }
-}
-void rum(float start){
- for(int j=0;j<4;j++){
-  push();float h=t-start-j*.482;
-  move((j-1.5)*2.6f,1.878*popin(start+j*.482,start+j*.482+.28)-.16,0);
-  rz(.157*beat(.5,j*1.21));ry(.22*beat(.5,j*.42));
-  for(int k:{-1,1}){
-   cone({0,0,0},{0,k*1.5f,0},1.15,.87,M(0x803820,.25,.39));
-   for(float y:{.48f,1.27f,1.51f}){
-    rod({0,k*y-.068f,0},{0,k*y+.068f,0},1.2-.18*y,y==1.51f?gold:gun);
-   }
-  }
-  box({0,0,1.14},{1.606,.826,.19},gold,.072);
-  box({0,0,1.244},{1.528,.743,.078},wine);
-  label("RUM",{0,0,1.294},1.36,.47,cream,1);
-  rod({0,1.54,0},{0,1.93,0},.346,brass);
-  if(h>=0){
-   V p(0,1.95,0);
-   for(int k=0;k<60;k++){
-    float f=fract(rand1(k)*2.86+h*1.76);
-    float a=k*1.94,q=f*rand1(k*7)*1.14;
-    V x=p+V(q*cosf(a),f*(5.1+rand1(k)*4.7-9*f),q*sinf(a));
-    ball(x,.021+.06*rand1(k),k%4==0?ivory:emit(0xec5d09,.62));
-   }
-  }
-  pop();
  }
 }
 }

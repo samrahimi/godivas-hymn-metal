@@ -1,0 +1,11 @@
+#!/bin/zsh
+set -e
+set -o pipefail
+cd "${0:A:h}"
+name=$1
+shift
+n=$#
+D=${D:-4}
+W=${W:-400}
+H=$((W*9/16))
+./show $W 0 $n 30 1.25 "$@" | ffmpeg -v error -f rawvideo -s ${W}x${H} -pixel_format bgra -i pipe:0 -vf "tile=${D}x$(((n+D-1)/D)):padding=2" -frames:v 1 -y -q:v 2 "${name}.jpg"

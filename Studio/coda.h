@@ -151,8 +151,8 @@ void converted(){
  float f=ramp(199.52,201.875);
  orbit({0,2.27,.68},-.13+.19*f,1.26-.65*f,11.29-.65*f,30,0);
  office(0);Satire::counter(Satire::blue);
- Satire::panel(V(-2.911,.56,1.841),1.179,.56,Satire::tomato,"LIVE",Satire::pearl);
- Satire::panel(V(.621,.56,1.85),5.486,.563,Satire::bakelite,"CRITICS DEMAND ENCORE",Satire::pearl);
+ Satire::panel(V(-2.911,.56,1.841),1.179,.56,Satire::tomato,"LIVE",Satire::pearl,.96,.312,6);
+ Satire::panel(V(.621,.56,1.85),5.486,.563,Satire::bakelite,"Critics Demand Encore",Satire::paper,4.97,.301,1);
  for(int j:{-1,1}){
   auto role=j<0?Satire::News:Satire::Weather;
   float x=1.927*j;
@@ -214,6 +214,7 @@ void lastCall(){
   float f=ramp(204.785,205.885);
   stageCam(3,.127-.28*f,1.49,14.6-1.34*f,37,.07-.13*f,2.62);
   stadium(false,1,1,1,5,.85);
+  frontRow(f);
  }else{
   float f=ramp(205.885,209.16);
   float e=out(205.885,207.29);

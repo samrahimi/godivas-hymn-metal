@@ -348,7 +348,7 @@ void jacket(const Motion& k,const Paint& p) {
    }
  }
 }
-void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
+V relaxedElbow(int s,V hand,float twist,const Motion& k) {
  // Choose the outward and down elbow solution for a sliding piston arm.
  V shoulder(s*.629,.843,.024);
  V delta=hand-shoulder;
@@ -356,7 +356,10 @@ void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
  V u=norm(delta),hint(s*.58,-.93,-.26);
  V bend=norm(hint-u*dot(hint,u));
  float extra=max(.097f,sqrtf(max(.0f,.337f-reach*reach*.25f)));
- V elbow=shoulder+.489f*delta+bend*extra+V(0,.024f*sinf(k.phase+twist),-.024);
+ return shoulder+.489f*delta+bend*extra+V(0,.024f*sinf(k.phase+twist),-.024);
+}
+void linkedArm(int s,V elbow,V hand,const Paint& p){
+ V shoulder(s*.629,.843,.024);
  V wrist=mix(elbow,hand,.856f);
  piston(shoulder,elbow,p.accent,.139);
  ball(shoulder,V(.223,.216,.221),p.shell);
@@ -370,6 +373,9 @@ void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
  rod(mix(elbow,wrist,.714),mix(elbow,wrist,.824),.168,p.accent);
  rod(mix(elbow,wrist,.892),wrist,.177,brass);
  ball(wrist,.113,black);
+}
+void arm(int s,V hand,float twist,const Motion& k,const Paint& p) {
+ linkedArm(s,relaxedElbow(s,hand,twist,k),hand,p);
 }
 enum Grip { CLOSED, HORNS, POINT, OFFER, FRETS, PICK, BOW, STICKS };
 void hand(V at,int s,float roll,float yrot,float xrot,Grip gesture,const Motion& k,const Paint& p) {
@@ -439,9 +445,9 @@ void guestPose(const Motion& k,const Paint& p) {
 }
 void microphone(const Motion& k) {
  // A ribbed chrome capsule on a hinged boom, just off the singer's left cheek.
- V anchor(-1.392,.098,1.345);
- V joint(-1.392,2.132,1.345);
- V top(-.689+.078*k.swagger,2.548,1.108);
+ V anchor(-1.478,.098,1.521);
+ V joint(-1.478,2.132,1.521);
+ V top(-.668+.074*k.swagger,2.548,1.228);
  V mount=top+V(-.049,-.302,.014);
  rod(anchor-V(0,.102,0),anchor,.307,carbon);
  cone(anchor,anchor+V(0,.183,0),.142,.059,silver);
@@ -525,6 +531,18 @@ void flyingV() {
    rod(V(-.363,y,.203),V(1.854,y*.86,.194),.0058,j%2==0?ivory:silver);
  }
 }
+V pickingElbow(const Motion& k,V center,float ang,V hand,float salute){
+ // The guitar's upper wing is a hard obstacle between shoulder and strings.
+ // Route the upper piston above its binding, then sweep the lower one in
+ // front of the pickups. Both offsets follow the guitar in instrument space.
+ V n=norm(V(.503,1.168,0));
+ float x=-.582f+.058f*cosf(k.phase+.8f)+.077f*k.solo;
+ float y=(.442f+.061f*sinf(k.phase+.23f)-n.x*(x-.195f))/n.y;
+ float z=.405f+.012f*cosf(k.phase+.5f);
+ V guide=center+turn(V(x,y,z),ang);
+ // Only release the elbow after the pick has cleared the upper horn.
+ return mix(guide,relaxedElbow(-1,hand,0,k),smooth(.31f,.96f,salute));
+}
 void guitarist(const Motion& k,const Paint& p) {
  float ang=.375f+.113f*sinf(k.phase*.25f+.248f)+.047f*cosf(k.phase)+k.solo*.641f+.104f*k.held;
  V center(-.278+.5*k.solo,.187+.033*sinf(k.phase)+.217*k.solo,.616+.043*k.swagger);
@@ -555,13 +573,17 @@ void guitarist(const Motion& k,const Paint& p) {
  if(k.act!=0)raise=k.act==1?1.f:0.f;
  float sweep=sinf(k.phase+.13f);
  float strum=.205f*sweep+.071f*sinf(k.phase*2.f+.315f)+k.solo*.089f*sinf(k.phase*2.f);
- V pick=point(-.267f+.057f*sinf(k.phase-.6f),strum,.356);
- V horns(-1.238-.138*sinf(k.phase*.5f),2.126+.115*sinf(k.phase-.41f),.451);
- V strike=mix(pick,horns,raise)+V(-.452,.087,.14)*sinf(PI*raise);
+ V pick=point(-.267f+.057f*sinf(k.phase-.6f),strum,.401);
+ V horns(-1.283-.135*sinf(k.phase*.5f),2.126+.115*sinf(k.phase-.41f),.282);
+ V strike=mix(pick,horns,raise)+V(-.452,.087,.205)*sinf(PI*raise);
  float roll=mix(ang-1.153f-.39f*sweep,.212f+.15f*sinf(k.phase*.5f),raise);
- arm(-1,strike,0,k,p);
+ linkedArm(-1,pickingElbow(k,center,ang,strike,raise),strike,p);
  hand(strike,-1,roll,.185,.055-.185*raise,raise>.45f?HORNS:PICK,k,p);
- if(raise<.45f)ball(strike+V(.047,-.025,-.084),V(.067,.043,.074),jade);
+ if(raise<.45f){
+    V heel=strike+turn(V(.088,-.019,-.041),ang);
+    V tip=strike+turn(V(.151,-.032,-.198),ang);
+    cone(heel,tip,.06,.009,jade);
+ }
 }
 void fiddle() {
  // A gilded violin with a split waist, curled sound holes and a flamed tailpiece.

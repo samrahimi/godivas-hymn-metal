@@ -235,10 +235,16 @@ void marquee(bool end=false){
  disk({0,3.78,.335},1.65,.34,gold);disk({0,3.78,.525},1.5,.09,wine);
  ring({0,3.78,.588},1.375,.055,glow);
  push();move(0,4.14,.66);emblem(.72,ivory);pop();
- label(end?"FIN":"2026",{0,3.27,.652},1.35,.42,cream,2);
- sign(end?"HOLD MY BEER!":"GODIVA'S HYMN",{0,.10,.83},17.71,1.83,emit(0xffe6ac,.70),brass,1,.26);
- label(end?"A  REPLY  TO  THE  CRITICS":"THE  ENGINEER'S  DRINKING  SONG",{0,1.7,.606},end?9.35:10.9,.52,cream);
- label(end?"3D  ANIMATION  BY  CODEX":"FT.  ROKO  &  THE  BASILISK",{0,-1.70,.61},11.52,.61,emit(0x77eeff,1.3));
+ // A flip-clock ticks into the new year.
+ label("202",{-.213,3.27,.665},1.02,.405,cream,2);
+ float flip=end?ease(206.69f,207.12f):0;
+ push();move(.567,3.27,.682);rx(flip*PI);
+ box({},{.453,.53,.093},piano,.046);
+ for(int k=0;k<2;k++){label(k?"7":"6",{0,0,.057},.305,.401,ivory,2);rx(PI);}
+ pop();
+ sign(end?"HAPPY NEW YEAR!":"GODIVA'S HYMN",{0,.11,.83},17.41,1.71,emit(0xffe9b6,.58),brass,5,.22);
+ label(end?"FROM CODEX & THE BAND":"THE ENGINEER'S DRINKING SONG",{0,1.688,.606},end?8.81:10.64,.489,cream,6);
+ label(end?"2027 SAYS \"HOLD MY BEER!\"":"FT. ROKO & THE BASILISK",{0,-1.65,.61},11.76,.652,emit(0x78eeff,1.05),6);
  for(int i:{-1,1}){
   for(int j=0;j<3;j++)box(V(i*7.64,j*.12+1.57,.61),V(1.2+.28*j,.05,.09),gold);
   for(int j=0;j<4;j++)box(V(i*7.5,-4.64,-.6-j*.31),V(.65+j*.39,4.2,.55),j%2?gold:iron);
@@ -311,7 +317,7 @@ void theater(int code=0){
   push();move(0,.56,.99);emblem(2.36,emit(colorB,1.1+.32*kick));pop();
  }else{
   string name=code==1?"CODEX":code==2?"WE ARE":code==3?"WE CAN":code==4?"RUM":code==5?"HEY!":"U OF T";
-  sign(name,V(0,code==1?1.06:.64,.991),6.36,1.42,ivory,brass,0,.18);
+  sign(name,V(0,code==1?1.06:.64,.991),6.36,1.42,ivory,brass,6,.18);
   if(code==1)label("AI DEBUT",{0,2.36,.90},3.95,.473,ice,2);
  }
  pop();

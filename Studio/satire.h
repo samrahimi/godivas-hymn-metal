@@ -39,9 +39,18 @@ void star(V p,float size){
 }
 void panel(V p,float w,float h,M m,const std::string &title,M text,float textW=0,float textH=0,int font=0){
     Local l(p);
-    box(V(0,0,-.09),V(w+.1,h+.1,.15),brass,.05);
-    box(V(0,0,-.045),V(w,h,.09),m,.04);
-    if(!title.empty())label(title,V(0,0,.014),textW?textW:w*.86,textH?textH:h*.68,text,font);
+    box(V(0,0,-.1),V(w+.14,h+.114,.16),graphite,.065);
+    box(V(0,0,-.069),V(w+.092,h+.075,.139),brass,.06);
+    box(V(0,0,-.024),V(w+.016,h+.012,.064),leather,.031);
+    box(V(0,0,-.012),V(w-.026,h-.022,.056),m,.027);
+    for(int j:{-1,1}){
+        float x=(w*.5-.025)*j;
+        for(int k:{-1,1}){
+            box(V(0,(h*.5+.015)*k,.008),V(w-.094,.011,.008),gilt);
+            if(w>1.45)screw(V(x,k*(h*.5-.052),.023),.018);
+        }
+    }
+    if(!title.empty())label(title,V(0,.004,.029),textW?textW:w*.86,textH?textH:h*.656,text,font);
 }
 void coin(V p,float r,float a){
     Local l(p,.35*sinf(a),a);
@@ -202,6 +211,8 @@ void expression(const Face& f){
     bool female=role==Nan||role==Weather;
     float s=f.shock;
     float blink=1-.937*hop(frac(.459*t+f.role*.17)/.054f);
+    float lament= (role==News||role==Weather)&&t>=40.06&&t<43.86 ? smooth(41.12,41.82,t):0;
+    blink*=1-lament*(.146+.716*hop((t-42.43)/.27)+.638*hop((t-43.38)/.241));
     float jaw=sat(f.talk*(.20+.51f*voice+.23f*wave(3.25,role)+.14f*wave(2.51))+.27*s);
     for(int i:{-1,1}){
         Local e(V(i*.451,.142,.764));
@@ -236,7 +247,7 @@ void expression(const Face& f){
             ring(V(0,-.014,.239),.337,.038,gilt);
             for(int k=0;k<9;k++)ball(V(.318+.025*k,-.145-.092*k,.219-.031*k),.034,brass);
         }
-        float tilt=i*(.27f-.737f*s+.146f*wave(.5,role));
+        float tilt=i*(.27f-.737f*s+.146f*wave(.5,role)-.303*lament);
         if(role==Boss||role==Painter||role==Investor)tilt+=.261*i;
         if(role==Fatalist)tilt+=.38;
         bar(V(.016*i,.389+.093*s+.032*wave(1,role+i*.56)+.053*jaw,.285),V(.627,female?.076:.118,.087),tilt,role==Nan?chrome:ink,.037);
@@ -344,56 +355,114 @@ void mic(V p,int side){
 }
 void beer(V p,int side,float froth){
     Local l(p);
-    cone(V(0,-.688,0),V(0,-.033,0),.264,.278,M(0xee7b0a,.21,.19,.25));
-    rod(V(0,-.736,0),V(0,-.643,0),.305,chrome);
-    rod(V(0,-.147,0),V(0,-.066,0),.296,gilt);
-    for(int i=-3;i<4;i++){
-        V q(.26*sinf(.44*i),0,.26*cosf(.44*i));
-        rod(q+V(0,-.662,0),q+V(0,-.178,0),.021,gilt);
+    // Heavy fluted stein, hammered metal ferrules, a two-tone settling head.
+    M amberGlass(0xea7305,.14,.15,.096), bevel(0xffbc4f,.42,.16,.24);
+    cone(V(0,-.675,0),V(0,-.051,0),.285,.298,amberGlass);
+    rod(V(0,-.736,0),V(0,-.641,0),.319,chrome);
+    rod(V(0,-.686,0),V(0,-.655,0),.326,gilt);
+    rod(V(0,-.133,0),V(0,-.062,0),.305,brass);
+    rod(V(0,-.098,0),V(0,-.061,0),.315,chrome);
+    for(int i=-5;i<=5;i++){
+        V q(.279*sinf(.344*i),0,.279*cosf(.344*i));
+        rod(q+V(0,-.65,0),q*1.033+V(0,-.13,0),.021,bevel);
     }
-    ring(V(.286*side,-.372,0),.216,.063,chrome);
-    for(int i=-3;i<=3;i++){
-        float st=.937*i;
-        V q(.21*sinf(st),-.031+.035*wave(1,i),.218*cosf(st));
-        ball(q,V(.126,.093+froth*.093,.129),china);
-        if((i&1)==0)ball(V(q.x,q.y-.112*abs(wave(.33,i)),q.z+.017),V(.065,.18*froth+.071,.107),paper);
+    for(int k=0;k<23;k++){
+        float a=frac(t*(.33f+.46f*rnd(k*537))+rnd(k*13));
+        float angle=(rnd(k+889)-.5f)*2.9;
+        float r=.286+.013*a;
+        ball(V(r*sinf(angle),-.64+.529*a,r*cosf(angle)),.008+.012*rnd(k*381),gilt);
     }
-    ball(V(0,.029,.013),V(.286,.15,.266),paper);
-    star(V(-.183,-.15,.237),.079+.044*kick);
+    ring(V(.323*side,-.373,0),.203,.051,chrome);
+    for(float y:{-.512f,-.247f})rod(V(.231*side,y,0),V(.397*side,y,0),.069,brass);
+    ball(V(0,-.028,.013),V(.316,.108,.306),paper);
+    for(int i=0;i<17;i++){
+        float st=i*2.39996,r=.261*sqrtf((i+.33)/17);
+        V q(r*sinf(st),.067-.27*r+.013*wave(.79,i*7),r*cosf(st));
+        ball(q,V(.083,.064+froth*.046,.085)*(1.26-.35*rnd(11+i)),i%4?paper:china);
+    }
+    for(int i:{-1,1}){
+        float length=.058+.109*froth*(i<0?.42:1)*(.82+.18*wave(.34,i));
+        ball(V(i*.146,-.041-length*.44,.258),V(.051,length,.046),paper);
+    }
+    // The crest echoes the gilt bezel on the newscaster's face.
+    disc(V(0,-.389,.301),.141,.036,brass);
+    disc(V(0,-.389,.32),.111,.018,wine);
+    varsityT(V(0,-.389,.334),.182);
+}
+void wateryDrop(V p,float radius,float stretch){
+    if(radius<.003)return;
+    Local lens(p);
+    scale(radius,radius*stretch,radius);
+    const M sea(0x368cca,.54,.085,.086),glint(0xc4eeff,.08,.12,.58);
+    ball(V(),V(.84,.874,.66),sea);
+    cone(V(0,.349,0),V(0,1.593,0),.757,.037,sea);
+    // The caustic is much smaller and brighter than the body of the drop.
+    ball(V(-.219,.332,.6),V(.156,.254,.071),glint);
+    ball(V(.191,-.482,.516),V(.312,.099,.074),M(0x94eaff,.23,.22,.33));
 }
 void newsroom(float u){
     counter(blue);
-    panel(V(-2.927,.56,1.841),1.258,.562,tomato,"LIVE",pearl);
-    panel(V(.449,.56,1.853),5.259,.562,bakelite,
-          u<.481?"THE PANIC REPORT":"DOOMSDAY   (AGAIN)",pearl,4.878,.39);
-    disc(V(3.45,.56,1.766),.181,.131,gilt);
-    disc(V(3.45,.56,1.852),.143,.073,wave(.5)>.0f?red:tomato);
-    float grief=smooth(.175,.287,u);
+    panel(V(-2.927,.56,1.841),1.258,.562,tomato,"LIVE",pearl,.962,.312,6);
+    panel(V(.449,.56,1.853),5.259,.562,bakelite,"",paper);
+    label("The Panic Report",V(.469,.589,1.884),3.802,.326,paper,1);
+    for(int i:{-1,1})for(int j=0;j<3;j++)bar(V(.454+i*(2.136+j*.122),.563,1.891),V(.058,.21+.052*j,.022),-.35,j==0?tomato:gilt);
+    disc(V(3.45,.56,1.792),.165,.131,gilt);
+    disc(V(3.45,.56,1.882),.121,.073,wave(.5)>.0f?red:tomato);
+    float grief=smooth(.154,.239,u);
     for(int i:{-1,1}){
         Role r=i<0?News:Weather;
-        float x=1.925*i,turn=smooth(.076,.174,u)-smooth(.28,.34,u)+.8*hop((u-.554)/.203);
-        float panic=grief*(.899+.099*wave(.5,i));
+        float x=1.925*i,turn=smooth(.049,.118,u)-smooth(.139,.217,u);
+        float panic=grief*(.881+.105*wave(.5,i));
         jacket(x,r);
-        Face f(r,V(x+.091*wave(.486,i),3.12+.068*wave(1,i)+.12*kick+.124*grief,.068),
-               i*(.053+.137*wave(.37,i)+panic*.069*wave(2)),-i*(.038+.326*turn),.068*wave(1)+.096*panic,
-               panic,-i*(turn+.246*wave(.5)),panic*(-.54+.23*wave(1)),i<0?1:.5+.5*panic);
+        float sigh=grief*hop((t-42.19-.16*i)/.677);
+        Face f(r,V(x+.056*wave(.475,i),3.145+.054*wave(1,i)+.047*kick-.054*sigh,.068+.092*grief),
+               i*(.044+.098*wave(.321,i)+panic*.031*wave(2)),-i*(.019+.292*turn),.024*wave(1)+.112*panic+.061*sigh,
+               panic,-i*turn+panic*(.383*i),panic*(-.628+.19*wave(1)),i<0?1:.5+.42*panic);
         face(f);
-        // The two anchors fill their steins with tears.
-        V mug(x+.355*i,1.956+.154*grief+.065*wave(.5,i),1.458);
+        V mug(x+.446*i,1.97+.063*grief+.031*wave(.5,i)+.08*sigh,1.281);
         beer(mug,i,grief);
-        V hand=mug+V(i*.482,-.36,.055);
-        sleeve(r,V(x+.82*i,1.96,0),V(x+1.397*i,1.572,.681),hand);
-        glove(hand,-i,false,.049*i,.884);
-        V gest(x-i*(1.08+.29*wave(.5,i)),1.631+.28*wave(.5,i)+.663*kick+.261*panic,1.087);
-        sleeve(r,V(x-.824*i,1.938,0),V(x-1.371*i,1.504,.337),gest);
-        glove(gest,i,panic>.12,i*(.253+.474*wave(.5,i)),.878);
-        if(grief>.01f)for(int j:{-1,1}){
-            V start=f.at(V(.611*j,-.065,1.025));
-            for(int k=0;k<10;k++){
-                float a=frac(k*.1f+t*2.179f+.17f*j);
-                V q=mix(start,mug,a*a)+V(j*(.207+.04*wave(2,k)),.125,.324)*sinf(a*PI);
-                float rr=grief*(.038+.027*abs(wave(1,k)));
-                ball(q,V(rr,rr*(1.267+a),rr),tear);
+        V hand=mug+V(i*.513,-.36,.047);
+        sleeve(r,V(x+.82*i,1.96,0),V(x+1.397*i,1.542,.681),hand);
+        glove(hand,-i,false,.049*i,.89);
+        // A folded handkerchief reaches the opposite eye on the sob.
+        float dab=smooth(.239,.321,u)-smooth(.349,.436,u);
+        V rest(x-i*(1.039+.19*wave(.5,i)),1.624+.103*wave(.5,i)+.218*kick+.183*panic,1.285);
+        V gest=mix(rest,f.at(V(-.644*i,-.405,1.336)),dab);
+        sleeve(r,V(x-.824*i,1.938,0),V(x-1.316*i,1.522+.271*dab,.387),gest);
+        glove(gest,i,false,i*.33,.88);
+        {
+            Local kerchief(gest+V(0,.195,-.127),-.26*i+.101*wave(.5,i),.13);
+            for(int j=-1;j<=1;j++){
+                Local fold(V(.105*j,0,j*.028),-.324*j);
+                box(V(0,.138,0),V(.188,.414,.048),paper,.023);
+                box(V(0,.289,.031),V(.188,.019,.014),blue,.005);
+                box(V(0,-.218,-.032),V(.137,.424,.034),china,.016);
+            }
+        }
+        // One slow pool at each lower eyelid. Drops separate under gravity,
+        // with independent release times and a small splash in the foam.
+        if(grief>.005){
+            for(int j:{-1,1}){
+                V eye=f.at(V(.49*j,-.117,1.012));
+                float phase=frac((t-41.76+.062*i)*1.84);
+                float r=.067*grief*(j==i?(.51+.61*phase):.531);
+                ball(eye,V(.167*grief,r*.74,r),M(0x419fca,.58,.079,.06));
+                ball(eye+V(-.047,.016,r*.89),V(.04,.011,.011)*grief,paper);
+                if(j!=i)continue;
+                V release=f.at(V(.55*j,-.139,1.024));
+                wateryDrop(release+V(0,-.065*phase,0),r*.86,.79+.23*phase);
+                float a=sat(phase/.81);
+                V contact=mug+V(.104*wave(.5,i),.087,.031);
+                V point=mix(release,contact,a*a);
+                point.x+=i*.046*hop(a);
+                point.z+=.078*hop(a);
+                if(a<1)wateryDrop(point,.092*grief,.91+.49*a);
+                float splash=frac(phase+.19);
+                if(splash<.434)for(int k=0;k<4;k++){
+                    float m=splash/.434;
+                    V v(.176*cosf(2.1*k)*m,.203*hop(m),.17*sinf(2.1*k)*m);
+                    ball(contact+v,(.022+.007*rnd(k))*(1-.59*m),k==1?chrome:paper);
+                }
             }
         }
     }
@@ -423,37 +492,58 @@ void phone(V p){
         disc(V(.227*sinf(a),.227*cosf(a),.087),.051,.032,ink);
     }
 }
-void cat(V p,float fear,float progress){
-    Local c(p,-.064+.163*fear*wave(.75),.051-.153*hop(progress),0,.912);
-    M fur(0xff7b23,.12,.42),stripe(0xb23814,.12,.39);
-    ball(V(0,.401,0),V(.584,.765,.446),fur);
-    ball(V(0,.384,.268),V(.42,.534,.221),paper);
+// The paw position and pension loop are tied to the same world-space pin.
+// Keep the wrist locked to the loop throughout the swing and exit.
+void cat(V p,float fear,float progress,float lift,V loop,float grab){
+    constexpr float scaleCat=.923;
+    Local c(p,0,0,0,scaleCat);
+    M fur(0xff8022,.11,.37),stripe(0xb23814,.12,.39);
+    ball(V(0,.454,0),V(.541,.599,.421),fur);
+    ball(V(0,.405,.244),V(.393,.493,.219),paper);
     for(int i:{-1,1}){
-        V q=V(.435*i,.379,.153);
-        V paw(.786*i,.275+.687*fear+.207*wave(1,i)*fear,.397);
-        tube(q,paw,.161,fur);
-        ball(paw,.177,china);
-        ball(V(.367*i,.039,.324),V(.204,.118,.225),paper);
+        V q(.408*i,.409,.166);
+        V paw(.715*i,.289+.536*fear+.143*wave(1,i)*fear,.407);
+        if(i==1)paw=mix(paw,(loop-p)/scaleCat,grab);
+        V elbow=mix(q,paw,.53)+V(.027*i,-.126,.052);
+        tube(q,elbow,.147,fur);tube(elbow,paw,.134,fur);
+        rod(mix(elbow,paw,.15),mix(elbow,paw,.31),.137,stripe);
+        ball(paw,V(.174,.162,.169),china);
+        for(int k=-1;k<=1;k++)ball(paw+V(.083*k,-.069,.086),V(.067,.094,.064),paper);
+        ball(paw+V(-.11*i,.067,.076),.069,china);
+        V foot(.323*i+.142*i*lift,.039-lift*(.21+.075*wave(.75,i)),.248+.091*wave(1,i)*lift);
+        tube(V(.265*i,.28,.109),foot,.16,fur);
+        ball(foot,V(.18,.145,.204),paper);
+        for(int k=-1;k<=1;k++)ball(foot+V(.074*k,-.011,.145),.063,china);
     }
-    V tail(.307,.192,-.114);
-    for(int i=0;i<13;i++){
-        V to=V(.45+.677*sinf(.205*i),.17+i*.101,-.118-.118*cosf(i*.17))+V(.22,0,.19)*wave(.52,-i*.21)*(i/12.f);
-        tube(tail,to,.102,i%4>1?stripe:fur); tail=to;
+    V tail(-.313,.263,-.112);
+    for(int i=0;i<15;i++){
+        float v=i/14.f;
+        V to=V(-.412-.656*sinf(2.711*v),.201+1.18*v,.012-.14*cosf(i*.17))
+            +V(.208*wave(.541,-i*.194),-.382*lift,-.083)*v;
+        tube(tail,to,.096,i%4>1?stripe:fur); tail=to;
     }
-    rod(V(0,.492,0),V(0,.709,0),.579,spruce);
-    disc(V(0,.56,.607),.108,.057,brass);
+    ball(tail,.099,china);
+    rod(V(0,.513,0),V(0,.681,0),.532,spruce);
+    disc(V(0,.552,.565),.103,.04,brass);
+    disc(V(0,.552,.588),.081,.024,mint);
     {
-        Local h(V(0,1.15+.112*fear+.047*wave(.49),.132),.112*wave(.53f),-.166+.237*fear,-.232*fear);
-        ball(V(),V(.778,.608,.557),fur);
+        float gaze=hop((progress-.645)/.265);
+        float blink=1-.921*hop((progress-.532)/.043);
+        Local h(V(0,1.19+.067*fear+.037*wave(.49),.11),.092*wave(.53f)-.16*gaze,-.12+.111*fear+.261*gaze,-.181*fear+.275*gaze);
+        ball(V(),V(.765,.595,.547),fur);
         for(int i:{-1,1}){
             cone(V(.478*i,.274,0),V(.667*i,.985-.122*fear,0),.303,.036,fur);
             cone(V(.474*i,.362,.187),V(.638*i,.865-.119*fear,.101),.145,.017,gum);
             for(int j=0;j<2;j++)bar(V(i*(.106+.176*j),.442-.024*j,.354),V(.078,.223,.077),-.315*i,stripe,.037);
             V eye(.307*i,.071,.494);
-            ball(eye,V(.194+.042*fear,.194+.042*fear,.107),ink);
-            ball(eye+V((-1+fear)*.038,.009+.013*fear,.078),V(.174+.032*fear,.174+.032*fear,.087),mint);
-            ball(eye+V(-.033,.018+.033*fear,.161),V(.092,.113,.033),ink);
-            ball(eye+V(-.067,.066+.032*fear,.194),.039,pearl);
+            {
+                Local lid(eye);scale(1,blink,1);
+                ball(V(),V(.195+.039*fear,.194+.042*fear,.107),ink);
+                ball(V(0,.009+.013*fear,.078),V(.174+.032*fear,.174+.032*fear,.087),mint);
+                V pupil(-.026+.093*gaze,.016+.037*fear-.122*gaze,.161);
+                ball(pupil,V(.083,.103,.045),ink);
+                ball(pupil+V(-.024,.032,.042),.032,pearl);
+            }
             ball(V(.185*i,-.193,.475),V(.237,.159,.166),paper);
             for(int j=-1;j<2;j++)rod(V(.262*i,-.182+.031*j,.609),V(.849*i,-.195+.156*j,.543),.013,china);
         }
@@ -462,16 +552,41 @@ void cat(V p,float fear,float progress){
         ball(V(0,-.106,.623),V(.116,.074,.076),gum);
     }
 }
+void pension(V loop,float swing){
+    Local jar(loop,swing);
+    M goldBag(0xf6a02f,.106,.493);
+    ring(V(0,-.117,0),.157,.046,brass);
+    ring(V(0,-.117,.036),.152,.016,gilt);
+    ball(V(0,-.801,0),V(.501,.456,.411),goldBag);
+    cone(V(0,-.58,0),V(0,-.294,0),.144,.307,goldBag);
+    for(int i=0;i<8;i++){
+        float a=i*TAU/8;
+        V v(cosf(a),0,sinf(a));
+        cone(V(0,-.503,0)+v*.166,V(0,-.257,0)+v*.239,.045,.086,goldBag);
+    }
+    for(int i=0;i<3;i++)rod(V(0,-.551+i*.054,0),V(0,-.502+i*.054,0),.251,leather);
+    rod(V(0,-.503,0),V(0,-.451,0),.257,brass);
+    disc(V(0,-.825,.364),.283,.093,brass);
+    disc(V(0,-.825,.418),.249,.047,wine);
+    label("$",V(0,-.828,.451),.236,.307,china,1);
+}
 void grandma(float u){
     counter(orchid,leather);
-    panel(V(-1.762,.556,1.852),3.459,.548,wine,"GRAN   /   LINE  1",pearl);
-    float fear=smooth(.368,.571,u);
-    float lift=spring((u-.649)*8);
-    float steal=smooth(.802,.942,u);
+    panel(V(-1.762,.556,1.852),3.459,.548,wine,"",paper);
+    label("Grandma",V(-2.299,.557,1.884),1.956,.272,paper,1);
+    bar(V(-1.213,.556,1.892),V(.022,.336,.011),0,gilt);
+    label("LINE 1",V(-.587,.552,1.884),.751,.155,china,2);
+    disc(V(-1.059,.552,1.899),.059,.022,amber);
+    float fear=smooth(.363,.552,u);
+    float lift=smooth(.607,.711,u);
+    float grab=smooth(.696,.773,u);
+    float carry=smooth(.777,.856,u);
+    float fly=sat((u-.844)/.127);
+    float exit=(fly*fly)*6.51;
     float x=-1.701;
     jacket(x,Nan);
     Face f(Nan,V(x+.105*wave(.5),3.056+.129*kick+.179*fear,.098),-.069+.154*wave(.5)+fear*.083,
-          -.11+.537*fear,.056*wave(1)-.095*fear,fear,.879*fear,.362*lift,1);
+          -.11+.537*fear,.056*wave(1)-.084*fear-.315*fly,fear,.879*fear,.371*lift+.574*fly,1);
     face(f);
     V h(x-1.553+.068*wave(.5),2.808+.118*wave(.98)+.143*fear,.784);
     handset(h,.113*wave(.5)-.055);
@@ -489,41 +604,47 @@ void grandma(float u){
         V q=mix(h+V(-.059,-.741,.012),dial+V(-.482,.194,.041),a)+V(-.206*sinf(PI*a)+.055*cosf(49*a),-.373*sinf(PI*a)+.061*sinf(49*a),.454*sinf(PI*a));
         rod(p,q,.036,bakelite);p=q;
     }
-    // Paw-shaped aerial extraction by the world's least discreet chatbot.
-    float xx=1.892+.287*steal+.069*wave(.5)*lift;
-    float yy=1.244+.726*lift;
-    cat(V(xx,yy,.574),fear,u);
-    float y=4.874-1.566*spring((u-.486)*9)+.736*lift+.047*wave(.5);
-    {
-        Local grab(V(xx,y,.569),.063*wave(.467));
-        rod(V(0,.245,0),V(0,5,0),.096,chrome);
-        rod(V(0,.312,0),V(0,.512,0),.199,brass);
-        box(V(),V(1.377,.586,.745),safety,.187);
-        box(V(0,.018,.37),V(1.21,.409,.133),bakelite,.066);
-        label("CHATBOT",V(0,.018,.445),1.013,.22,aqua);
+    panel(V(2.307,.554,1.852),2.412,.538,spruce,"Pension",paper,1.762,.287,1);
+    for(int j:{-1,1})bar(V(2.307+1.017*j,.554,1.895),V(.094,.094,.027),.785,gilt);
+    if(u<.98f){
+        float drop=smooth(.414,.564,u);
+        float close=smooth(.538,.621,u);
+        float tilt=carry*(.22+.19*wave(.76)-.35*fly);
+        V pet(1.486+.308*grab+.101*wave(.5)*lift-.29*fly,1.319+.859*lift+.201*carry+exit,.563);
+        V rest(3.051,2.478,1.023);
+        V loop=mix(rest,pet+V(1.073,.77,.57),carry);
+        pension(loop,tilt);
+        cat(pet,fear,u,lift,loop,grab);
+        // An industrial arcade claw lowers, clamps, lifts and accelerates.
+        Local grabber(pet+V(0,2.204+3.233*(1-drop),0));
+        rod(V(0,.245,0),V(0,6,0),.107,chrome);
+        rod(V(0,.312,0),V(0,.549,0),.183,graphite);
+        for(int i=0;i<4;i++){
+            rod(V(0,.361+.113*i,0),V(0,.402+.113*i,0),.204,brass);
+        }
+        box(V(),V(1.571,.693,.793),safety,.176);
+        box(V(0,.018,.37),V(1.425,.558,.16),graphite,.079);
+        box(V(0,.018,.451),V(1.352,.459,.048),ink,.023);
+        label("CHATBOT",V(0,.018,.488),1.213,.246,aqua);
         for(int i:{-1,1}){
-            float close=smooth(.603,.673,u);
-            V hinge(.546*i,-.092,0),joint((1.203-.299*close)*i,-.321,0),tip((1.216-.592*close)*i,-.832,.016);
-            rod(hinge,joint,.101,graphite);
-            disc(joint,.146,.259,brass);
-            cone(joint,tip,.109,.071,chrome);
-            ball(tip,.119,tomato);
+            V hinge(.677*i,-.092,0),joint((1.22-.293*close)*i,-.539,0),tip((1.219-.533*close)*i,-1.094,.052);
+            rod(hinge,joint,.094,graphite);
+            rod(hinge+V(0,0,.059),joint+V(0,0,.059),.051,chrome);
+            disc(joint,.167,.326,brass);
+            disc(joint+V(0,0,.175),.118,.033,graphite);
+            disc(joint+V(0,0,.203),.065,.022,close>.83?mint:red);
+            cone(joint,tip,.114,.085,chrome);
+            disc(tip,.144,.341,tomato);
+            disc(tip+V(0,0,.177),.085,.042,brass);
+            screw(tip+V(0,0,.199),.052);
         }
     }
-    // The pension gets vacuumed up a beat later.
-    float bagY=1.267+.483*steal;
-    {
-        Local jar(V(2.973-.176*steal,bagY,1.247),-.09+.23*steal);
-        M goldBag(0xffb64b,.112,.511);
-        ball(V(0,.401,0),V(.486,.49,.386),goldBag);
-        cone(V(0,.629,0),V(0,.992,0),.143,.309,goldBag);
-        rod(V(0,.748,0),V(0,.82,0),.232,leather);
-        label("$",V(0,.379,.396),.299,.448,wine);
-    }
-    panel(V(1.833,.554,1.852),2.716,.538,spruce,"PENSION",mint);
-    if(steal>.001)for(int i=0;i<10;i++){
-        float a=sat((u-.792-i*.012)*11);
-        if(a>0&&a<1)coin(V(3-.326*a+.185*wave(1,i),bagY+.979+3.712*a,1.166),.118,t*7+i*.94);
+    if(carry>.01)for(int i=0;i<8;i++){
+        float a=sat((u-.827-i*.014)*10);
+        if(a>0&&a<1){
+            float x=2.97+(.22+.471*rnd(i))*((i%2)?1:-1)*a;
+            coin(V(x,2.51+.41*a+1.96*hop(a)-1.18*a*a,1.276),.109,t*7+i*.94);
+        }
     }
 }
 void teller(int side,float u){
@@ -592,7 +713,7 @@ void workers(float u){
     float result=smooth(.79,.813,u);
     float wince=hop((u-.192)/.304)+hop((u-.811)/.257);
     counter(graphite);
-    panel(V(0,.56,1.837),5.278,.583,ink,inspect>.26?"AUTOMATIC FINGER COUNTER":"DEPARTMENT OF REDUNDANCY",pearl);
+    panel(V(0,.56,1.837),5.278,.583,ink,inspect>.26?"AUTOMATIC FINGER COUNTER":"DEPARTMENT OF REDUNDANCY",paper,4.81,.254,6);
     for(int i:{-1,1}){
         Role r=i<0?Builder:Electrician;
         float x=2.109*i;
@@ -639,8 +760,11 @@ void workers(float u){
 }
 void paintBrush(V p,float a){
     Local brush(p,a);
-    cone(V(0,-.833,0),V(0,.238,0),.047,.107,tomato);
-    ball(V(0,-.829,0),.053,tomato);
+    cone(V(0,-.833,0),V(0,.238,0),.078,.125,M(0xf5c542,.25,.2,.24));
+    ball(V(0,-.829,0),.077,brass);
+    rod(V(0,-.736,0),V(0,-.701,0),.084,gilt);
+    rod(V(0,.135,0),V(0,.189,0),.123,gilt);
+    box(V(.023,-.195,.108),V(.039,.522,.035),wine,.014);
     cone(V(0,.227,0),V(0,.506,0),.111,.154,chrome);
     for(int i=0;i<3;i++)rod(V(0,.254+i*.068,0),V(0,.287+i*.068,0),.134+i*.009,brass);
     ball(V(0,.594,0),V(.183,.232,.176),leather);
@@ -663,30 +787,37 @@ void easel(V p,float roll){
     }
     bar(V(0,-.169,.138),V(.317,.074,.025),.17,tomato);
 }
+// The brush and the keycap must leave the actors' hands visibly. Each
+// one meets a different pole of the magnet and stays there for the reveal.
 void art(float u){
-    float takeBrush=smooth(.223,.451,u),takeCode=smooth(.642,.903,u);
+    float takeBrush=smooth(.236,.447,u),takeCode=smooth(.646,.848,u);
+    float lift=smooth(.221,.463,u);
     counter(wine);
-    panel(V(-2.015,.563,1.848),3.193,.586,wine,"MY BRUSH!",pearl);
-    panel(V(2.015,.563,1.848),3.193,.586,glass,"MY CODE!",aqua);
-    float y=3.912+.057*wave(1)+.271*(takeBrush+takeCode)-.512*hop((u-.482)/.439);
-    V mag(-.307+.614*smooth(.36,.59,u)-.306*takeCode,y,1.209);
+    panel(V(-2.015,.563,1.848),3.193,.586,wine,"My brush!",paper,2.52,.327,1);
+    panel(V(2.015,.563,1.848),3.193,.586,glass,"MY CODE!",mint,2.49,.335,2);
+    float bump=hop((u-.433)/.111)+hop((u-.849)/.101);
+    float y=3.886+.052*wave(.5)+2.163*lift+.193*bump-.17*hop((u-.584)/.253);
+    V mag(-.113+.112*lift+.064*wave(.246),y,1.454);
+    V newBrush=mag+V(-.365,-1.53,.09);
+    V lifted=mag+V(.539,-1.086,.052);
     {
-        Local l(mag,.059*wave(.47));
-        rod(V(0,.447,0),V(0,5,0),.047,chrome);
-        // Red horseshoe magnet
-        box(V(0,.156,0),V(1.013,.561,.472),tomato,.182);
+        Local l(mag);
+        rod(V(0,.334,0),V(0,5,0),.069,chrome);
+        for(int i=0;i<3;i++)rod(V(0,.434+.121*i,0),V(0,.491+.121*i,0),.208-i*.023,brass);
+        box(V(0,.151,0),V(1.519,.596,.592),tomato,.187);
+        box(V(0,.126,.252),V(.979,.527,.229),brass,.108);
+        box(V(0,.126,.322),V(.897,.456,.154),ink,.073);
+        label("AI",V(0,.131,.408),.456,.321,pearl);
         for(int i:{-1,1}){
-            box(V(i*.366,-.116,0),V(.281,.527,.468),tomato,.062);
-            box(V(i*.366,-.504,0),V(.286,.275,.466),chrome,.053);
-            disc(V(.363*i,-.644,0),.052,.307,aqua);
-            if((takeBrush>.04&&takeBrush<1)||(takeCode>.04&&takeCode<1)){
-                for(int j=0;j<4;j++){
-                    V q(.36*i,-.709-.116*j,0);
-                    rod(q+V(j%2?.07:-.07,0,0),q+V(j%2?-.07:.07,-.118,0),.018,aqua);
-                }
-            }
+            box(V(i*.533,-.116,0),V(.451,.599,.588),tomato,.064);
+            box(V(i*.533,-.504,0),V(.462,.303,.59),chrome,.033);
+            box(V(i*.533,-.347,0),V(.478,.071,.607),brass,.023);
+            float live=i<0?takeBrush:takeCode;
+            box(V(i*.533,-.633,0),V(.475,.081,.59),live>0?aqua:china,.03);
+            for(int k=0;k<3;k++)box(V(i*.533+.107*(k-1),-.491,.304),V(.038,.109,.022),graphite);
+            disc(V(i*.572,.187,.286),.093,.071,graphite);
+            disc(V(i*.572,.187,.328),.069,.021,live>.81?mint:amber);
         }
-        label("AI",V(0,.144,.246),.396,.273,pearl);
     }
     for(int i:{-1,1}){
         Role r=i<0?Painter:Geek;
@@ -696,19 +827,23 @@ void art(float u){
         Face f(r,V(x-.068*i*wave(.47),3.153+.096*kick+.144*terror,.031),i*(.157*wave(.5,i)-.167*terror),
             -.227*i, .048*wave(.76)-.141*terror, .122+.86*terror,-i*.781,.893*terror,art?(u<.49?1:.25):(u>.49?1:.25));
         face(f);
-        V inner(x-i*(1.377+.216*terror),1.849+.148*wave(1,i)+.774*terror,1.227);
+        float chase=hop((u-(art?.227:.634))/.192);
+        V inner(x-i*(1.288+.158*chase-.169*terror),1.971+.115*wave(1,i)+.106*terror+.393*chase,1.227);
         sleeve(r,V(x-.824*i,1.93,0),V(x-1.298*i,1.428,.416),inner);
-        glove(inner,i,terror>.22,i*(.193+.266*terror),.89);
+        glove(inner,i,terror>.116,i*(.188+.176*terror),.89);
         V outer(x+i*1.364,1.754+.123*wave(.564,i)+.325*terror,1.151);
         sleeve(r,V(x+.824*i,1.93,0),V(x+1.281*i,1.428,.416),outer);
         glove(outer,-i,!art,-i*.205,.884);
+        V brush=mix(inner+V(.036,.29,.135),newBrush,takeBrush);
+        V key=mix(inner+V(.056,.093,.148),lifted,takeCode);
+        V item=art?brush:key;
         if(art){
             easel(outer+V(.568,-.031,.143),-.203*wave(.52));
-            V newBrush=mag+V(-.335,-1.412,.063);
-            paintBrush(mix(inner+V(0,.274,.135),newBrush,takeBrush),-.231+.357*wave(.539)*takeBrush);
-            if(takeBrush>.03)for(int k=0;k<9;k++){
-                float a=frac(t*1.535+k*.117);
-                ball(newBrush+V(-.229+.193*wave(.59,k),.613-a*a*3.625,.082),.047*rnd(k)+.024,k%2?tear:tomato);
+            paintBrush(brush,mix(-.213f,.204f+.068f*wave(.539),takeBrush));
+            if(takeBrush>.03)for(int k=0;k<6;k++){
+                float a=frac(t*1.331+k*.16);
+                V p=brush+V(-.217+.099*wave(.59,k),.61-a*a*1.892,.091);
+                ball(p,V(.036,.071,.037)*(.87+.24*rnd(k)),k%3?tear:tomato);
             }
         }else{
             {
@@ -716,12 +851,29 @@ void art(float u){
                 box(V(),V(1.923,.836,.167),graphite,.082);
                 for(int j=-4;j<=4;j++)for(int k=-1;k<=1;k++)bar(V(j*.192,.214*k,.111),V(.17,.174,.098),0,j%3?china:orchid,.031);
             }
-            V lifted=mag+V(.384,-1.053,.083);
-            V key=mix(inner+V(.097,.067,.139),lifted,takeCode);
-            Local cap(key,.118*wave(.47),-.141);
-            box(V(),V(.921,.781,.423),bakelite,.106);
-            box(V(0,.018,.173),V(.835,.696,.252),blue,.106);
-            label("</>",V(0,.028,.308),.682,.349,aqua,2);
+            Local cap(key,.071*wave(.47),-.104);
+            box(V(),V(1.017,.827,.407),brass,.102);
+            box(V(0,.008,.142),V(.987,.788,.282),ink,.089);
+            box(V(0,.018,.263),V(.869,.669,.164),blue,.07);
+            label("</>",V(0,.029,.361),.728,.331,aqua,2);
+        }
+        if(terror>0&&terror<.935){
+            V origin=mag+V(i*.536,-.632,0);
+            V tip=item+V(0,art?.807:.404,0);
+            V last=origin;
+            for(int j=1;j<=10;j++){
+                float f=j/10.f;
+                V q=mix(origin,tip,f)+V((j%2?1:-1)*.094*hop(f)*(.98+.34*wave(2,j)),0,0);
+                rod(last,q,.022,aqua);last=q;
+            }
+        }
+        float impact=hop((u-(art?.407:.809))/.139);
+        if(impact>.035){
+            V at=mag+V(i*.552,-.677,.044);
+            for(int k=0;k<7;k++){
+                V v(cosf(1.047*k)*i,sinf(1.047*k),0);
+                rod(at+v*.362,at+v*(.362+.266*impact),.026*impact,amber);
+            }
         }
     }
 }
@@ -769,7 +921,7 @@ void earth(V p,float a,float size){
 void apocalypse(float u){
     float panic=smooth(.059,.642,u),burst=smooth(.731,.809,u);
     counter(tomato);
-    panel(V(-1.838,.544,1.847),3.437,.51,bakelite,"THE END IS NIGH",pearl);
+    panel(V(-1.838,.544,1.847),3.437,.51,bakelite,"The End Is Nigh",paper,3.075,.256,1);
     int days=365-int(365*sat(u/.73f));
     std::string countdown=burst>.366?"FALSE ALARM":std::to_string(days)+" DAYS";
     panel(V(1.92,.544,1.847),3.017,.51,bakelite,countdown,burst>.3?mint:red,2.541,.367,2);
@@ -807,35 +959,95 @@ void apocalypse(float u){
         }
     }
 }
+// A folded copy of the engineering paper is wedged inside the binding.
+// The cover hides the headline until the preacher lowers it to read.
+void contraband(V p,float peek){
+    Local binding(p+V(-.097,.064,.466),-.069+.047*wave(.5)-.069*peek,.051-.112*peek,-.095+.088*peek);
+    M leatherette(0x580d24,.19,.38),edge(0xfbc565,.69,.25);
+    for(int j:{-1,1}){
+        box(V(0,0,.163*j),V(1.563,1.416,.092),leatherette,.046);
+        box(V(0,0,.087*j),V(1.496,1.336,.088),china,.016);
+        for(int k=0;k<3;k++)box(V(0,0,j*(.059+.03*k)),V(1.51,1.343,.009),k==1?brass:edge);
+    }
+    // Embossed gold tooling, headbands and spine bosses.
+    box(V(-.723,0,0),V(.156,1.433,.416),leather,.077);
+    for(int j=-2;j<=2;j++)box(V(-.725,.282*j,0),V(.171,.058,.439),edge,.021);
+    for(int j:{-1,1}){
+        box(V(.066,.613*j,.215),V(1.223,.016,.011),edge);
+        box(V(.066+.604*j,0,.215),V(.016,1.238,.011),edge);
+        for(int k:{-1,1})bar(V(.066+.542*j,.552*k,.223),V(.206,.031,.017),-.786*j*k,edge,.008);
+    }
+    label("HOLY BIBLE",V(.066,.386,.222),1.046,.138,gilt,1);
+    bar(V(.066,-.121,.237),V(.111,.706,.063),0,edge,.02);
+    bar(V(.066,.008,.237),V(.508,.111,.061),0,edge,.02);
+    bar(V(.066,-.131,.268),V(.046,.647,.016),0,gilt,.006);
+    bar(V(.066,.008,.268),V(.47,.048,.017),0,gilt,.006);
+    disc(V(.066,.008,.279),.063,.018,brass);
+    disc(V(.066,.008,.294),.038,.022,tomato);
+    // The reader curls his mechanical glove around the spine.
+    box(V(-.652,-.249,-.175),V(.471,.475,.271),china,.111);
+    for(int k=0;k<3;k++){
+        float y=-.163-.102*k;
+        tube(V(-.832,y,-.104),V(-.833,y,.18),.056,china);
+        tube(V(-.833,y,.18),V(-.742,y,.289),.056,china);
+        tube(V(-.742,y,.289),V(-.641,y,.272),.057,paper);
+        rod(V(-.766,y,.265),V(-.749,y,.284),.061,brass);
+    }
+    {
+        // A narrow, folded broadsheet, printed on both sides.
+        Local fold(V(.029,.088+.848*peek,.003),.031*peek);
+        box(V(),V(1.334,1.273,.041),paper,.009);
+        for(int j:{-1,1}){
+            Local side(V(),0,j==1?0:PI);
+            bar(V(0,.579,.027),V(1.244,.014,.008),0,ink,0);
+            label("Toike Oike",V(0,.366,.03),1.226,.273,ink,4);
+            for(float y:{.177f,.146f})box(V(0,y,.027),V(1.244,.014,.008),ink);
+            label("FALSE PROFITS",V(0,.031,.032),1.144,.138,wine,0);
+            for(int i=0;i<3;i++)for(int k=0;k<9;k++){
+                float width=.291+.082*rnd(i*7+k);
+                box(V((i-1)*.417,-.118-k*.051,.031),V(width,.017,.011),ink);
+            }
+        }
+    }
+}
 // The preacher and the venture capitalist agree on one point.
 void advice(float u){
     counter(spruce);
     float advice=smooth(.45,.548,u), plunge=smooth(.816,.904,u);
-    panel(V(-1.819,.554,1.852),3.375,.564,bakelite,"REV. PROFIT",pearl);
-    panel(V(1.819,.554,1.852),3.375,.564,bakelite,"PANIC CAPITAL",mint);
+    panel(V(-1.819,.554,1.852),3.375,.564,bakelite,"Rev. Profit",paper,2.37,.302,1);
+    for(int i:{-1,1}){
+        float px=-1.819+i*1.407;
+        bar(V(px,.556,1.894),V(.038,.26,.024),0,gilt);
+        bar(V(px,.594,1.895),V(.164,.037,.027),0,gilt);
+    }
+    panel(V(1.819,.554,1.852),3.375,.564,M(0x0d2c38),"",mint);
+    label("Panic Capital",V(2.021,.574,1.889),2.371,.264,mint,6);
+    for(int j=0;j<3;j++)bar(V(.409+.109*j,.477+.053*j,1.889),V(.079,.134+.106*j,.035),0,j==2?mint:gilt);
     for(int i:{-1,1}){
         Role r=i<0?Pastor:Investor;
         float x=2.022*i;
         float solo=hop((u-(i<0?0.f:.23f))/.26f);
+        float peek=i<0?(smooth(.035,.084,u)-smooth(.207,.257,u)+.32*advice):0;
         jacket(x,r);
         Face f(r,V(x-.154*advice*i+.078*wave(.459,i),(i<0?3.126:2.987)+.101*kick+.117*plunge,.076),
                i*(.126*wave(.5)-.133*advice+.242*plunge),-i*(.091+.294*advice),.049*wave(1)+.136*advice-.157*plunge,
                .061+.928*plunge,-i*(.246+.607*advice),-.686*advice,solo+advice,advice*(1-plunge));
+        f.lookX-=1.163*peek;
+        f.lookY-=.42*peek;
+        f.yaw-=.226*peek;
+        f.pitch+=.104*peek;
+        f.roll+=.091*peek;
         face(f);
         V inner(x-i*(1.067+.17*wave(.74)),1.793+.14*wave(1)+.65*solo+.487*advice,1.073);
         sleeve(r,V(x-i*.836,1.93,0),V(x-1.413*i,1.441,.558),inner);
         glove(inner,i,true,i*(.67+.21*wave(.48)),.892);
         V outer(x+i*1.229,2.037+.122*wave(.49,i)+.43*solo+.364*plunge,1.074);
-        sleeve(r,V(x+i*.836,1.93,0),V(x+1.454*i,1.532,.408),outer);
-        glove(outer,-i,false,-i*.163,.876);
+        if(i<0)outer=V(x-1.23,2.027+.047*wave(.49,i)+.116*solo+.197*plunge,1.074);
+        V wrist=i<0?outer+V(-.681,-.139,.172):outer;
+        sleeve(r,V(x+i*.836,1.93,0),V(x+1.454*i,1.532,.408),wrist);
+        if(i>0)glove(outer,-i,false,-i*.163,.876);
         if(i<0){
-            Local book(outer+V(.164,.03,.132),-.189+.215*wave(.5),.161);
-            box(V(),V(.838,1.109,.222),paper,.057);
-            for(int k:{-1,1})box(V(0,0,.114*k),V(.918,1.166,.103),wine,.051);
-            box(V(-.371,0,0),V(.173,1.166,.341),leather,.086);
-            bar(V(.074,.013,.182),V(.113,.773,.049),0,gilt);
-            bar(V(.074,.156,.207),V(.53,.103,.048),0,gilt);
-            for(int k=-1;k<=1;k++)bar(V(-.367,.363*k,.176),V(.16,.048,.032),0,brass);
+            contraband(outer,peek);
         }else{
             for(int k=-2;k<=2;k++){
                 Local bills(outer+V(-.077,.055,.051),k*.257-.245*wave(.476));

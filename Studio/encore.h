@@ -1,3 +1,4 @@
+#include "rivalry.h"
 #pragma once
 namespace House {
 void tabloid(float a,string headline){
@@ -21,11 +22,7 @@ void criticHead(V p,int role,float phase,float size=1,float roll=0,float turn=0)
 }
 void stampede(){
  concertColors(3);cam.fog={.078,.023,.093};cam.haze=.022;
- if(t<106.64){
-  float f=ramp(104.76,106.64);
-  stageCam(1,.49-.71*f,1.03-.88*f,4.18+f*2.18,34,.19-.33*f,1.98+.51*f);
-  stadium(true,0,2,0);
- }else if(t<108.45){
+ if(t<108.45){
   float f=ramp(106.64,108.45);
   stageCam(0,-.37+.57*f,-1.4+f,5.51+1.83*f,33,-.07+.18*f,2.19);
   stadium(true,2,0,0);
@@ -166,74 +163,33 @@ void college(){
  }else if(t<148.78){
   float f=ramp(146.72,148.78);
   camera({-1+f*5.47f,3.23f-f*1.26f,15.73f-f*3.1f},{.33f+1.59f*f,2.11f-.54f*f,6.43},33.5,.064-.11*f);
- }else if(t<150.27){
-  float f=ease(148.49,150.63);
+ }else if(t<149.92){
+  float f=ease(148.54,150.16);
   camera(V(5.33-6.58*f,3.73+5.26*f,20.53-7.84*f),mix(V(0,3.42,6.1),c,f),37,.094-.12*f);
- }else if(t<152.06){
-  float f=ramp(150.27,152.06);
+ }else if(t<151.32){
+  float f=ramp(149.92,151.32);
   camera(c+V(-1.67+2.3*f,.68-.66*f,7.45-1.63*f),c,35,.046-.064*f);
  }else{
-  camera({3.41,1.92,12.69},{1.88,1.12,6.49},33,-.081);
+  float f=ease(151.37,152.52),g=ease(152.52,154.24);
+  camera(V(3.74-2.94*f+.93*g,2.31-.87*f+.68*g,14.68-.31*f-.85*g),
+         V(2.89-1.56*f+.74*g,1.523+.062*f+.156*g,6.98),33.4-.81*g,.061-.086*f+.068*g);
+  cam.dof=1.26;
  }
- cam.flash=.24*punch(151.51,12);
+ cam.flash=.12*punch(150.91,12)+.137*punch(151.92,17);
  campus();toronto(-17);
  box({0,-.16,0},{55,.32,46},iron);
  for(int k:{-1,1}){
   for(int j=0;j<3;j++)emitter(V(k*(8+j*1.59),0,3.33),V(.42*beat(.125,j),1,.065),j%2?colorA:colorB,.59);
  }
- push();move(-1.8,0,6.21);ry(.19);band(0,5);pop();
- push();move(1.86,0,6.68);Satire::pup(u);pop();
-}
-void crowd(){
- concertColors(0);
- if(t<154.44){
-  float f=ramp(152.78,154.44);
-  camera({-4.56f+8.68f*f,1.45f+f*3.74f,10.25f+2.19f*f},{0,3.44,-.2},36,.151-.24*f);
- }else{
-  float f=ramp(154.44,156.4);
-  orbit({0,2.99,.32},.38-.65*f,-.31,6.7-2.5*f,37,-.076+.14*f);
- }
- theater();turntable(false,false);
- for(int row=0;row<3;row++)for(int ix=-3;ix<=3;ix++){
-  int i=ix+3+row*7;
-  Satire::Role r=(Satire::Role[]){Satire::Geek,Satire::Pastor,Satire::Boss,Satire::News,Satire::Weather,Satire::Painter,Satire::Fatalist}[i%7];
-  float ang=i*4.89,h=.25*beat(.5,ang);
-  push();move(ix*2.844+(row%2)*1.44,row*2.26,-row*2.19);
-  Satire::jacket(0,r);
-  box({0,.43,0},{2.01,1.34,1.25},iron,.13);
-  for(int m=0;m<3;m++)box(V(0,.1+.24*m,.642),V(1.55,.037,.062),m==1?gold:gun);
-  if(row)box({0,-2.11,0},{2.845,4.22,2.08},piano);
-  criticHead({0,3.05f+h,0},i,ang,1,.05,-ix*.132);
-  for(int j:{-1,1}){
-   V hand(j*(1.24+.17*beat(1,ang)),2.72+.47*beat(1,ang+j),1.13);
-   Satire::sleeve(r,V(.8*j,1.91,0),V(1.36*j,1.99,.74),hand);
-   Satire::glove(hand,-j,true,.34*j*beat(1,ang),.81);
-  }
-  pop();
- }
-}
-void heart(float r){
- push();scale(r);
- for(int j:{-1,1}){ball(V(.396*j,.283,0),.564,red);slat(V(.195*j,-.093,0),V(1.137,.813,.83),.78*j,red,.22);}
- pop();
+ if(t<151.32){
+  push();move(-1.8,0,6.21);ry(.19);band(0,5);pop();
+  push();move(1.86,0,6.68);Satire::pup(min(.772f,u));pop();
+ }else swapDogs();
 }
 void toast2(){
  concertColors(2);
- if(t<157.53){
-  orbit({0,2.75,0},.23*beat(.25),.32,9.66-(t-156.39)*2.85,37,.047);
-  theater(0);turntable(false,false);toast(156.33,1.38);
- }else if(t<158.55){
-  // A brass bumper with a cheeky invitation.
-  float f=ramp(157.53,158.55);
-  camera({-1.46f+f*2.32f,1.55,3.68f-f*.9f},{0,1.11,0},29,.081-.176*f);
-  theater(0);turntable(false,false);
-  push();rz(.08*beat());ry(PI+.27*beat());band(0,3);pop();
-  push();move(0,1.14,.67);rz(.093*beat());scale(.98+.081*beat());
-  box({},{1.71,.623,.107},gold,.043);box({0,0,.053},{1.61,.544,.038},piano,.017);
-  label("KISS  HERE",{0,.01,.08},1.364,.323,ivory);pop();
-  for(int j:{-1,1}){push();move(j*.916,1.68+.224*beat(.5,j),.74);scale(.22);heart(1);pop();}
- }else if(t<161.91){
-  float f=ramp(158.55,161.91);
+ if(t<161.91){
+  float f=ramp(158.68,161.91);
   stageCam(0,-.51+.95*f,-1.06+1.73*f,7.7-f*3.86,34,.132-.255*f,2.27+.41*f);
   stadium(false,0,1,0,0,1.12,1.3);
   confetti(213);
@@ -255,8 +211,9 @@ void encore(){
  else if(t<129.71)challenge();
  else if(t<137.46)flight();
  else if(t<145.08)instrumental();
- else if(t<152.78)college();
- else if(t<156.39)crowd();
+ else if(t<154.24)college();
+ else if(t<156.23)panicClock();
+ else if(t<157.42)grandstand();
  else if(t<165.94)toast2();
  else closeShow();
 }

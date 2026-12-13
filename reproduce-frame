@@ -1,0 +1,21 @@
+#!/bin/zsh
+# Rebuild the finale at frame 11,286 (zero-based), then compare it with the published film.
+set -eo pipefail
+cd "${0:A:h}"
+output=${1:-frame-11286.png}
+if [[ -e "$output" ]]; then
+  echo "Choose an unused output filename. $output already exists." >&2
+  exit 1
+fi
+(
+  cd Studio
+  ./compile
+  SHUTTER=3 ./show 1920 188.1 1 60 1.666667
+) | ffmpeg -nostdin -v error -f rawvideo -framerate 60 -pixel_format bgra \
+  -s 1920x1080 -i pipe:0 -frames:v 1 -pix_fmt rgb24 -n "$output"
+echo "Wrote $output. Comparing the render with the frame decoded from the MP4."
+# Compare in the release's BT.709 4:2:0 colour space.
+convert='scale=out_color_matrix=bt709:out_range=tv:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p'
+ffmpeg -hide_banner -nostdin -nostats -i "$output" -i docs/film-11286.png \
+  -filter_complex "[0:v]${convert}[a];[1:v]${convert}[b];[a][b]ssim" \
+  -frames:v 1 -f null -

@@ -4,6 +4,9 @@
 #include "campus.h"
 #include "house.h"
 #include "cabaret.h"
+#include "drinks.h"
+#include "sound.h"
+#include "cognition.h"
 namespace House {
 void orbit(V p,float a,float h,float radius,float fov,float roll=0){
  camera(p+V(radius*sinf(a),h,radius*cosf(a)),p,fov,roll);
@@ -87,33 +90,13 @@ void chant(float start,bool reprise){
   stageCam(3,(.31-.58*f)*(roof?-1:1),-.53+2.16*f,13.27+4.3*out(start+1.927,start+2.712),35,-.066+.14*f,2.93);
   stadium(roof,1,1,1,2,1.17-.36*f);
   if(roof){pyros(start+1.7);confetti(326);}
- }else if(dt<5.61){
+ }else if(dt<5.50){
   float f=(dt-3.84)/1.77;
   if(!roof)stageCam(1,.35-.73*f,1.16-f*2,8.2-f*3.05,36,.097-.15*f,2.19+.47*f);
   else stageCam(0,-.49+.85*f,-.87+f*2,7.26-f*2.31,37,-.124+.19*f,2.21+.38*f);
   stadium(roof,0,0,0,0,0,1.23);
- }else if(dt<7.69){
-  concertColors(2);
-  float f=(dt-5.61)/2.08;
-  if(!roof)orbit({0,2.63,-1.55},-.273+.551*f,3.88-2.47*f,14.21-1.27*f,33,.036-.068*f);
-  else orbit({0,2.86,-1.45},.64-1.31*f,6.74-5.97*f,14.22-1.84*f,38,.129-f*.25);
-  beers(start+5.61,roof?1:0);turntable(roof,false);
-  if(!roof)theater();else toronto();
-  spotlights(-7.9);
  }else if(dt<9.62){
-  concertColors(2);
-  float f=(dt-7.69)/1.93;
-  if(roof){
-   orbit({0,3.14,0},.27-.539*f,1.13-1.08*f,9.59-.39*f,38,-.047);
-   toast(start+7.69,1.98);
-   push();move(0,3.16,-6);barSign("DRINK RUM","THE ENGINEERS",9);pop();
-   toronto();
-  }else{
-   float a=dt-7.69;
-   camera({-4.1f+7.65f*f,3.59f-1.36f*f,9.f+2.9f*f},{-3.36f+6.6f*f-3.24f*ease(start+8.83,start+9.55),1.97,-.33},34,.065f*beat(.5));
-   rum(start+7.69);theater();
-  }
-  turntable(roof,false);spotlights(-6.32);
+  booze(start,reprise);
  }else if(dt<11.58){
   float f=(dt-9.62)/1.96;
   if(roof)stageCam(1,-.33+.58*f,.69-1.37*f,5.99+1.16*f,36,-.09+.21*f,2.3);
@@ -173,20 +156,13 @@ void satireShot(int id,float start,float end){
  float fov=30;
  switch(id){
  case 0:
-  if(d>1.83&&d<3.69){
-   watch={-1.83f+.13f*beat(.5),3.13,.97};angle=.26-d*.094;radius=6.97-.67*(d-1.83);roll=.077;
-  }else if(d>=3.69){
-   radius=11.18-.24*(d-3.69);alt=.37+.83*beat(.125);angle=.22-.116*(d-3.69);
-   if(d>6.3){
-    watch={1.81,3.09,.94};angle=-.11;radius=6.12-(d-6.3);roll=-.08;
-   }
-  }
+  if(d>1.83){watch=V(-1.83+.13*beat(.5),3.02,.97);angle=.26-d*.094;radius=6.97-.67*(d-1.83);roll=.077;alt=.78;}
   break;
  case 1:
   if(d<2.35){
    watch={-1.83,3.05,.83};radius=6.81+.79*d;angle=-.24+.163*d;alt=.4;
-  }else if(d>4.84&&d<6.27){
-   watch={1.79,2.65,1.04};radius=7.55;alt=.72;roll=-.065;angle=.21-.18*(d-4.84);
+  }else if(t>52.30&&t<54.43){
+   watch={2.1,2.79,.97};radius=8.54;alt=.61;roll=-.042;angle=.15-.18*(t-52.3);
   }else{radius=10.96+.44*beat(.125);angle=.135*beat(.07);}
   break;
  case 2:
@@ -198,10 +174,10 @@ void satireShot(int id,float start,float end){
   if(d<1.37){watch={-2,2.89,.86};angle=.23-.3*d;radius=6.32+.57*d;}
   if(d>4.84){float f=smooth(.63,.865,u);watch={0,2.44,1.26};radius=10.65-4.27*f;angle=.14-.184*f;alt=.72;roll=.042*f;}
   break;
- case 4: angle=-.27+.53*u;radius=10.96+.34*beat(.125);alt=.68;break;
+ case 4: watch=V(0,2.42+1.051*smooth(.18,.44,u),.86);angle=-.16+.33*u;alt=.62;radius=11+2.81*smooth(.18,.44,u);roll=.018*beat(.125);break;
  case 5: angle=.23-.52*u;radius=11.16+1.25*smooth(.66,.92,u);roll=.063-u*.121;break;
  case 6:
-  if(d<1.85){watch={-1.992,2.95,.78};angle=.18-.093*d;radius=7.84-.33*d;alt=.41;}
+  if(d<1.85){float g=smooth(.27,.89,d);watch=V(-2.19-.63*g,2.80-.084*g,1.21);angle=-.17+.093*d;radius=7.79-2.03*g;alt=.31;roll=.013;}
   else if(d<3.68){watch={1.992,2.95,.78};angle=-.123+.093*(d-1.85);radius=7.77-.33*(d-1.85);alt=.42;}
   else {angle=.095-.061*(d-3.68);radius=11.72-.663*smooth(.5,.99,u);alt=.92;}
   break;
@@ -221,6 +197,7 @@ void scream(){
  stadium(false,0,1,2,0,.71,1.45);
 }
 }
+#include "stands.h"
 #include "coda.h"
 #include "encore.h"
 void scene(){
@@ -230,8 +207,11 @@ void scene(){
  else if(t<17.01)bandOpener();
  else if(t<32.41)chant(17.01,false);
  else if(t<40.06)breakOne();
+ else if(t>=43.82&&t<47.718)Chip::thought();
  else if(t<86.06)verses();
  else if(t<88.91)scream();
  else if(t<104.76)chant(88.91,true);
+ else if(t<106.64)soundGuy(false);
+ else if(t>=157.42&&t<158.68)soundGuy(true);
  else encore();
 }

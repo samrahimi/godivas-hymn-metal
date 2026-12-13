@@ -35,8 +35,8 @@ static void wheel(float radius,int teeth,float phase){
 }
 static void clockwork(){
     push();move(clockFace());
-    float dt=t-151.48f;
-    float run=sat((t-148.95f)/2.53f);
+    float dt=t-150.91f;
+    float run=sat((t-148.95f)/1.96f);
     float age=min(2.f,max(0.f,dt));
     float strike=dt>0?expf(-age*6.1f):0;
     float spring=sinf(35.f*age)*strike;
@@ -219,9 +219,9 @@ static void shield(V p,float size){
     for(int s:{-1,1})box(V(.322f*s,0,.057f),V(.018f,1.48f,.011f),brass);
     rod(V(-.51f,.778f,.006f),V(.51f,.778f,.006f),.047f,gold);
     for(int s:{-1,1})ball(V(.51f*s,.778f,.006f),.061f,gold);
-    label("U",V(0,.306f,.069f),.446f,.426f,snow,1);
-    label("of",V(0,-.056f,.069f),.251f,.164f,ivory,1);
-    label("T",V(0,-.435f,.069f),.482f,.445f,snow,1);
+    varsityT(V(0,.194,.071),.694);
+    label("U of T",V(0,-.358,.072),.553,.147,snow,1);
+    for(int i:{-1,1})box(V(0,-.358+i*.173,.071),V(.492,.017,.014),gold);
     gem(V(0,-.8f,.063f),.091f,.016f,gold);
     pop();
 }

@@ -1,0 +1,6 @@
+#!/bin/zsh
+set -e
+set -o pipefail
+cd "${0:A:h}"
+w=${3:-960}
+./$1 $w $2 1 30 ${4:-1} | ffmpeg -loglevel error -f rawvideo -s ${w}x$((w*9/16)) -pixel_format bgra -i pipe:0 -frames:v 1 -y "${1}_${2}.png"
