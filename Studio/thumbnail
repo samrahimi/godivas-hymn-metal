@@ -1,0 +1,6 @@
+#!/bin/zsh
+set -e
+set -o pipefail
+cd "${0:A:h}"
+./compile cover
+./cover 1920 188.09 1 60 2 | ffmpeg -nostdin -loglevel error -f rawvideo -s 1920x1080 -pix_fmt bgra -i pipe:0 -vframes 1 -vf 'format=yuvj444p' -q:v 2 -n "${1:-../Godiva's Hymn - Cover.jpg}"

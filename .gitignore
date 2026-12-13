@@ -1,0 +1,11 @@
+.DS_Store
+*.mp4
+*.mov
+*.m4v
+**/Studio/show
+**/Studio/cover
+**/Studio/show_*.png
+**/Studio/cover_*.png
+**/Studio/selects.jpg
+**/Studio/work/
+__pycache__/

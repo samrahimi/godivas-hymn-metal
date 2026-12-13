@@ -1,0 +1,13 @@
+C++17, all these types/functions in global namespace. Put helpers in your own namespace. I'll include your file in my main.mm. No external assets. Use these exact names.
+#include <cmath> etc standard headers, using std::min,max,clamp; constants float PI, TAU; radians.
+V is struct of float x,y,z; V(x,y,z) works incl V() zero, V arithmetic + - unary - * scalar either side / scalar, dot(V,V), cross(V,V), norm(V) returns unit vector; len(V); mix(V,V,float); mix(float,float,float); sat(float) clamp01, smooth(float a,float b,float x) smoothstep.
+M is material; M(0xff0000,metal=0.25,rough=0.30,emission=0) hex srgb, metal/rough 0..1, emission is added in linear light, 1 is bright, 3 blooms, 6 very bright. Can pass uint hex where M is expected. Ground shadow maps, SSAO, bloom, procedural studio reflections. Dark floor, dramatic warm key, cool fill and colorful rim lights.
+push(); pop(); move(x,y,z); move(V); rx(angle); ry(angle); rz(angle); scale(x,y,z); scale(s); transforms postmultiplied, e.g. push();move(0,3,0);rz(0.5f);box(...);pop();  right handed y up. No negative scale please. 
+box(V center,V fullSize,M mat,float bevel=0);   // bevel in world units, small, rounded corners
+ball(V center,V radii,M mat); ball(V center,float radius,M mat);
+rod(V a,V b,float radius,M mat); // flat capped cylinder between endpoints
+cone(V a,V b,float radiusAtA,float radiusAtB,M mat); // capped truncated cone
+tube(V a,V b,float radius,M mat); // capsule = rod w/ round ends, counts 3
+ring(V center,float majorRadius,float minorRadius,M mat); // donut in XY plane normal +Z
+label(const std::string &s,V center,float width,float height,M mat,int font=0); // one line, XY plane, +Z, no depth. Fit text exactly in width and height. font 0 heavy sans condensed, 1 serif bold, 2 monospace bold, ASCII only. Decal on object: add +.01 Z. Use for signage.
+Each shape is 1 instance except tube and label (letter count), approximate primitive budget only. Use standard sin/cos. Avoid narrowing errors V{ } with doubles. Do not use macros. All time in seconds t from start mp3, b is continuous beat number based on track drums (quarter notes, approx 128bpm); global float t,b; global float kick, snare, energy, voice; envelopes 0..1. I calculate all. Do not redefine. 
