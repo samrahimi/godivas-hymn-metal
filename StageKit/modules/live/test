@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Exercise real rebuilds and Metal output using a temporary scene."""
+from contextlib import contextmanager
+from pathlib import Path
+from subprocess import Popen, STDOUT
+from tempfile import TemporaryDirectory
+from time import monotonic, sleep
+import os
+import socket
+import struct
+import sys
+
+kit = Path(__file__).resolve().parents[2]
+window = sys.argv[1:] == ["--window"]
+if sys.argv[1:] and not window:
+    sys.exit("Usage: test [--window]")
+
+
+@contextmanager
+def preview(*args):
+    with (tmp / "log").open("w") as out:
+        proc = Popen([kit / "live", "--time", "2.5", "--width", "320", *args],
+                     cwd=tmp, stdout=out, stderr=STDOUT, env={**os.environ, "TMPDIR": str(tmp)})
+        try:
+            yield proc
+        finally:
+            proc.terminate()
+            proc.wait(timeout=8)
+
+
+def until(check):
+    deadline = monotonic() + 40
+    while proc.poll() is None and monotonic() < deadline:
+        if check():
+            return
+        sleep(.05)
+    raise AssertionError((tmp / "log").read_text()[-3000:])
+
+
+def logs(text):
+    return (tmp / "log").read_text().count(text)
+
+
+def frame():
+    data = output.read_bytes()
+    assert data.startswith(b"\x89PNG") and len(data) > 1000
+    assert struct.unpack(">II", data[16:24]) == (320, 180)
+    return data
+
+
+def play(requests):
+    # Send the exact Channel.h protocol used by the native keyboard host.
+    executable, = tmp.glob("stagekit-live.*/scene")
+    local, peer = socket.socketpair()
+    with Popen([executable, "320"], stdin=peer) as worker, local:
+        peer.close()
+        local.settimeout(10)
+        for seconds, keys in requests:
+            local.sendall(struct.pack("=dQ", seconds, len(keys)) +
+                          b"".join(struct.pack("=QH??4x", tick, 124, down, False)
+                                   for tick, down in keys))
+            size = 320 * 180 * 4
+            pixels = bytearray()
+            while len(pixels) < size:
+                block = local.recv(size - len(pixels))
+                assert block
+                pixels.extend(block)
+        local.shutdown(socket.SHUT_WR)
+        assert worker.wait(timeout=5) == 0
+        return pixels
+
+
+with TemporaryDirectory(prefix="StageKit live ") as work:
+    tmp = Path(work)
+    output = tmp / "preview.png"
+    scene = tmp / "test scene.cpp"
+    header = tmp / "tint colour.h"
+    style = tmp / "style.txt"
+    style.write_text("wide")
+    header.write_text("const unsigned tint = 0xff3300;")
+    original = """
+#include <StageKit/Scene.h>
+#include "tint colour.h"
+using namespace StageKit;
+void draw(float seconds) {
+    if (t != seconds || seconds < 2.5f) std::exit(1);
+    camera({0, 1, 6}, {0, 1, 0});
+    ball({0, 1, 0}, .95, tint);
+    fprintf(stderr, "current %.4f\\n", seconds);
+}
+"""
+    scene.write_text(original)
+    with preview("--headless", output, "--watch", style, scene) as proc:
+        until(output.exists)
+        red = frame()
+        # Simulate an editor's atomic replacement of a header.
+        (tmp / "new").write_text("const unsigned tint = 0x22ff44;")
+        (tmp / "new").replace(header)
+        until(lambda: frame() != red)
+        green = frame()
+        scene.write_text("not valid C++")
+        until(lambda: logs("Build failed"))
+        assert frame() == green
+        scene.write_text("#include <cstdlib>\nvoid draw(float) { std::exit(3); }")
+        until(lambda: logs("First frame failed"))
+        assert frame() == green
+        scene.write_text(original.replace(".95", ".4"))
+        until(lambda: frame() != green)
+        small = frame()
+        style.write_text("thin")
+        until(lambda: logs("current 2.5000") == 4)
+        assert frame() == small
+        assert logs("current ") == 4
+    output.unlink()
+    with preview("--headless", output, "--draw", "orbit", kit / "starters/Orbit.cpp") as proc:
+        until(output.exists)
+        assert frame() != red
+    output.unlink()
+    with preview("--headless", output, "--game", "Relay", kit / "starters/Relay.cpp") as proc:
+        until(output.exists)
+        assert frame() != red
+        # Right arrow held over two callbacks vs one catch-up after a code edit.
+        moved = play([(.25, [(0, True)]), (.5, [(44, False)])])
+        assert moved == play([(.5, [(0, True), (44, False)])])
+        assert moved != play([(.5, [])])
+    print("Relay replay preserved the exact pixels from incremental keyboard input.")
+    print("Live preview passed. Tested Metal, header and asset changes, failed builds, recovery and Orbit.")
+
+    if window:
+        scene.write_text(original)
+        with preview(scene) as proc:
+            until(lambda: logs("current ") >= 6)
+            scene.write_text("bad source")
+            until(lambda: logs("Build failed"))
+            earlier = logs("current ")
+            until(lambda: logs("current ") > earlier + 3)
+            scene.write_text(original.replace("current", "edited"))
+            until(lambda: logs("edited ") >= 4)
+            clean = (tmp / "log").read_text().splitlines()
+            first = next(float(line.split()[1]) for line in clean if line.startswith("edited "))
+            assert first > 2.5 and logs("Loaded") == 2
+        print("Preview window kept playing through a failed build and preserved its clock.")

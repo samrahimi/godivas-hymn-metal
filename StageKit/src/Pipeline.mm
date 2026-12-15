@@ -210,6 +210,7 @@ Frame &Pipeline::encode(int slot, int sample, int samples) {
                        indexBufferOffset:0
                            instanceCount:inst[i].size()];
             }
+        if (drawGeometry) drawGeometry(e, s);
         [e endEncoding];
     }
     auto mip = [cmd blitCommandEncoder];

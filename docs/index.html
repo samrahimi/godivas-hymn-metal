@@ -62,6 +62,7 @@
    <div class="group">Guides</div>
    <a href="#animation"><svg><use href="#i-movie"/></svg>Make an animation</a>
    <a href="#games"><svg><use href="#i-game"/></svg>Build a game</a>
+   <a href="#modules"><svg><use href="#i-code"/></svg>Optional modules</a>
    <div class="group">Engine reference</div>
    <a href="#scene"><svg><use href="#i-box"/></svg>Scene &amp; materials</a>
    <a href="#pipeline"><svg><use href="#i-layers"/></svg>Metal pipeline</a>
@@ -71,6 +72,7 @@
    <a href="#original"><svg><use href="#i-film"/></svg>Godiva’s Hymn <small>v1</small></a>
    <a href="#new-year"><svg><use href="#i-film"/></svg>New Year cut <small>v2</small></a>
    <a href="#basilisk"><svg><use href="#i-game"/></svg>Basilisk Breakdown</a>
+   <a href="#depot"><svg><use href="#i-box"/></svg>Parcel Drop</a>
    <a href="#shared"><svg><use href="#i-folder"/></svg>Shared content</a>
   </nav>
  </aside>
@@ -106,6 +108,7 @@
     <a href="#original"><img src="media/band.jpg" alt=""><div><h3>Godiva’s Hymn</h3><p>The original 3D music video and its standalone renderer.</p></div><svg><use href="#i-go"/></svg></a>
     <a href="#new-year"><img src="media/encore.jpg" alt=""><div><h3>Godiva’s Hymn · New Year cut</h3><p>Rebuild the rooftop finale from C++ and compare it to the film.</p></div><svg><use href="#i-go"/></svg></a>
     <a href="#basilisk"><img src="media/arena.jpg" alt=""><div><h3>Basilisk Breakdown</h3><p>Take a musician from the film into a playable rooftop boss fight.</p></div><svg><use href="#i-go"/></svg></a>
+    <a href="#depot"><img src="media/depot.jpg" alt=""><div><h3>Parcel Drop</h3><p>Move a robot arm with keyframes and let physics take over at release.</p></div><svg><use href="#i-go"/></svg></a>
    </div>
   </article>
 
@@ -190,6 +193,32 @@ int main() {
    <h2>Timing and input</h2>
    <p><code>start()</code> runs once. <code>tick(dt)</code> runs at 120 Hz with a fixed step. <code>draw()</code> runs once per displayed frame after a scene reset. Use <code>paintUI</code> for an optional overlay with a top-left origin on a logical 1600 × 900 canvas.</p>
    <p>Use <code>held(code)</code> for continuous actions. Queue short presses from <code>key</code> until the next tick. The <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/StageKit/Game.h">simulation header</a> provides the clock, input state, floor bounds, distance checks, repeatable random sequences and particles. You can use it without a window or a GPU.</p>
+  </article>
+  <article id="modules">
+   <h1>Optional modules</h1>
+   <p class="lead">Keep the usual C++ build for small scenes. Add a watcher while you work, then choose which features your finished project needs.</p>
+   <h2>Hot reload</h2>
+   <p>From the repository root, open Orbit in a native preview. Edit a material in <code>Orbit.cpp</code> and save. The preview keeps playing the last working scene until the new build produces a Metal frame.</p>
+   <pre><code>./StageKit/live --draw orbit StageKit/starters/Orbit.cpp</code></pre>
+   <p>Space pauses, Left and Right step by a frame, R rewinds and Esc closes. To update a single PNG instead, add <code>--headless preview.png --time 1.2</code>. The preview replaces that file on each successful build. Ctrl-C stops the watcher.</p>
+   <pre><code>./StageKit/live --game Relay StageKit/starters/Relay.cpp</code></pre>
+   <p>Play for a few seconds, change Relay’s gold colour, then save. The new build replays keyboard input from the beginning at 120 Hz. For deterministic games, this reconstructs the previous state. Changing the rules can change the result of the same input. Use Cmd-P to pause and Esc to exit. Test pointer events, audio and external state in the native game. See the <a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/live">live preview guide</a>.</p>
+   <h2>Meshes and textures</h2>
+   <p>Pass <code>--mesh</code> to the compiler or live preview. Bring your own indexed triangles or read a Wavefront OBJ. UVs start at the lower left. The module applies an opaque sRGB colour map to your material, including in the floor reflection.</p>
+   <pre><code>./StageKit/live --mesh --watch StageKit/modules/mesh/assets/parcel.png \
+  StageKit/modules/mesh/Parcel.cpp</code></pre>
+   <p><a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/mesh">The mesh guide</a> covers triangle winding, normals, UV seams and generating texture pixels in C++.</p>
+   <h2>Animation and rigging</h2>
+   <p>Include <code>&lt;StageKit/modules/animation/Animation.h&gt;</code> in C++. Keyframe positions, rotations and scales. Blend clips or solve a two-bone chain to reach a target. A joint can carry rigid geometry or deform a weighted mesh.</p>
+   <figure><img loading="lazy" src="media/pennant.jpg" alt="A rippling blue flag with the StageKit mark"><figcaption>Seventeen joints bend a printed mesh. Two influences per vertex smooth out the folds.</figcaption></figure>
+   <pre><code>./StageKit/live --mesh StageKit/modules/animation/Pennant.cpp</code></pre>
+   <p>The <a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/animation">animation guide</a> also shows how to pose a mechanical arm without loading a mesh.</p>
+   <h2>Rigid bodies</h2>
+   <p>Add <code>--physics</code> for Jolt, a CPU physics solver. The first build downloads a pinned release, verifies the archive and compiles it locally. The <a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/physics">physics guide</a> covers offline setup, shapes, contact checks, constraints and impulses.</p>
+   <figure><img loading="lazy" src="media/cradle.jpg" alt="Five brass and turquoise balls suspended in a Newton’s cradle"><figcaption>Each ball hangs from a distance constraint. Contacts transfer momentum along the row.</figcaption></figure>
+   <pre><code>./StageKit/live --physics StageKit/modules/physics/Cradle.cpp</code></pre>
+   <p>Advance the physics world once per fixed simulation tick. Read poses in <code>draw()</code>. For an offline animation, cache results or replay the simulation to the requested timestamp.</p>
+   <p><a href="#depot">See all four modules together in Parcel Drop</a>.</p>
   </article>
   <article id="scene">
    <h1>Scene &amp; materials</h1>
@@ -288,6 +317,10 @@ bank-&gt;render(samples, 1470);</code></pre>
    <pre><code>./reproduce-frame
 open frame-11286.png</code></pre>
    <p>From the repository root, the script renders the finale and compares it to a frame from the encoded New Year film. The structural similarity score reached 0.976500 on the development Mac. An exact match would score 1. Compression and hardware affect this comparison.</p>
+   <h2>Optional modules</h2>
+   <p>Run these checks from the repository root. They opt into the Jolt download and require Python 3 for live preview tests. The core tests work without these modules.</p>
+   <pre><code>./StageKit/modules/test
+./examples/parcel-drop/test</code></pre>
    <h2>Refactor checks</h2>
    <p>Before and after extracting the library, ten uncompressed film renders, the cover and 17 game screens matched byte for byte. The exported gameplay highlights also kept the same SHA-256 checksum. The 190-frame live test ran at about 56 fps on the development Mac. These are local measurements.</p>
   </article>
@@ -346,6 +379,22 @@ open "Basilisk Breakdown.app"</code></pre>
    </dl>
    <h2>Make another encounter</h2>
    <p>Start with <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/basilisk-breakdown/Level.h">Level.h</a> for stats and attack sequences. <code>World::tick</code> advances the rules. <code>Rooftop::draw</code> turns the current state into a 3D scene. The same simulation drives the native game, its terminal tests and offline replays.</p>
+  </article>
+  <article id="depot">
+   <h1>Parcel Drop</h1>
+   <p class="lead">A robot lifts a printed shipping crate. At two seconds the magnet switches off and the physics solver takes over.</p>
+   <figure><img src="media/depot.jpg" alt="A robot arm lifting the yellow StageKit shipping crate"><figcaption>A five-second shot rendered with StageKit and all four optional modules.</figcaption></figure>
+   <h2>Try a different landing</h2>
+   <p>Run the preview from the repository root. The first <code>--physics</code> build fetches and caches Jolt. The preview starts paused just before impact.</p>
+   <pre><code>./StageKit/live --mesh --physics --paused --time 2.43 examples/parcel-drop/Depot.cpp</code></pre>
+   <p>Change the first component of <code>world.impulse</code> in <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/parcel-drop/Depot.cpp">Depot.cpp</a> and save. Compare the tumble at the same instant, then press Space to play.</p>
+   <h2>How the handoff works</h2>
+   <ol class="steps">
+    <li>A keyframed path guides the magnet. Two-bone inverse kinematics positions the elbow. The imported OBJ crate follows the magnet.</li>
+    <li>Jolt starts the crate at the release position. An impulse above its centre sets it spinning.</li>
+    <li>The project records three seconds of poses at 120 Hz. Interpolation between poses lets each shutter sample request its own instant, even after jumping backward.</li>
+   </ol>
+   <p>See the <a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/examples/parcel-drop">project guide</a> for the 1080p60 export command or <a href="#modules">explore the modules individually</a>.</p>
   </article>
   <article id="shared">
    <h1>Shared content</h1>

@@ -238,7 +238,12 @@ inline Uniforms uniforms() {
     std::copy(beams, beams + nBeam, u.lights);
     return u;
 }
+namespace detail {
+// A module with an extra draw list can join the same scene lifecycle.
+inline void (*clearGeometry)() = nullptr;
+}
 inline void reset(float seconds = 0) {
+    if (detail::clearGeometry) detail::clearGeometry();
     for (auto &v : inst) v.clear();
     nBeam = nstack = 0;
     cur = {F4{1, 0, 0, 0}, F4{0, 1, 0, 0}, F4{0, 0, 1, 0}, F4{0, 0, 0, 1}};

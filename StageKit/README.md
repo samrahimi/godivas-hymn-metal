@@ -15,6 +15,20 @@ You need a Metal-capable Mac and Xcode Command Line Tools. Install FFmpeg with l
 
 Both approaches use [Scene.h](Scene.h) to describe geometry, surfaces and cameras. The examples in this guide work independently. To build the larger projects, see [Godiva’s Hymn](https://samrahimi.github.io/godivas-hymn-metal/#new-year) and [Basilisk Breakdown](https://samrahimi.github.io/godivas-hymn-metal/#basilisk).
 
+## Optional modules
+
+The default build and both starters work without `modules/`. Add features independently with the [module guide](modules/README.md).
+
+| Feature | Example command |
+| --- | --- |
+| [Hot reload](modules/live/README.md) with a last working preview | `./StageKit/live --draw orbit StageKit/starters/Orbit.cpp` |
+| Keyboard game preview with input replay | `./StageKit/live --game Relay StageKit/starters/Relay.cpp` |
+| [OBJ, indexed triangles and UV textures](modules/mesh/README.md) | `./StageKit/live --mesh StageKit/modules/mesh/Parcel.cpp` |
+| [Keyframes, skeletons, IK and skinning](modules/animation/README.md) | `./StageKit/live --mesh StageKit/modules/animation/Pennant.cpp` |
+| [Jolt rigid bodies and joints](modules/physics/README.md) | `./StageKit/live --physics StageKit/modules/physics/Cradle.cpp` |
+
+Both `compile` and `live` accept `--mesh` and `--physics`. Animation is header-only. The pennant adds `--mesh` for the flag surface. The first physics build downloads and verifies Jolt. Run `./StageKit/modules/test` to opt into all modules and their tests.
+
 ## Make a game
 
 Copy Relay into a fresh directory.

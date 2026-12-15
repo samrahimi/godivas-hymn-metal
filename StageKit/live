@@ -1,0 +1,42 @@
+#!/bin/zsh
+# An optional developer tool. The application and the engine never link the watcher.
+set -euo pipefail
+if (( $# == 0 )) || [[ "$1" == --help || "$1" == -h ]]; then
+  cat <<'HELP'
+Usage: StageKit/live [options] scene.cpp
+  --draw name       Use name(float seconds) instead of draw(float seconds)
+  --game type       Preview a keyboard game derived from StageKit::Application
+  --time seconds    Start at this time
+  --paused          Freeze at the start time
+  --width pixels    Preview resolution, 64–3840 (default 960)
+  --watch file      Also reload when this asset changes (repeatable)
+  --mesh --physics  Link the corresponding StageKit module(s)
+  --headless png    Skip the window. Refresh this PNG on each good build.
+Scene: Space pauses, arrows step a frame, R rewinds, B rebuilds.
+Game: Cmd-P pauses, Cmd-B rebuilds. Other keys go to the game.
+Esc closes either preview.
+HELP
+  exit 0
+fi
+
+kit="${0:A:h}"
+src="$kit/modules/live"
+scratch=$(mktemp -d "${TMPDIR:-/tmp}/stagekit-live.XXXXXXXX")
+viewer=""
+cleanup_preview() {
+  if [[ -n "$viewer" ]]; then
+    kill -TERM "$viewer" 2>/dev/null || true
+    wait "$viewer" 2>/dev/null || true
+  fi
+  rm -r -- "$scratch"
+}
+trap cleanup_preview EXIT
+trap 'exit 130' INT TERM HUP
+# Keep the same working directory as the scene. User code stays plain C++17.
+xcrun clang++ -std=c++17 -fobjc-arc -O1 "$src/Preview.mm" -framework AppKit -framework QuartzCore \
+  -o "$scratch/preview"
+xcrun clang++ -std=c++17 -fobjc-arc -O1 -I"$kit/.." -c "$src/Worker.mm" -o "$scratch/worker.o"
+"$scratch/preview" "$kit" "$scratch" "$@" &
+viewer=$!
+wait "$viewer"
+viewer=""

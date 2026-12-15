@@ -1,0 +1,41 @@
+#!/bin/zsh
+# On demand only. Print the absolute static archive path for StageKit/compile.
+set -euo pipefail
+archive=${STAGEKIT_JOLT_ARCHIVE:-}
+if [[ -n "$archive" ]]; then archive=${archive:A}; fi
+cd "${0:A:h}"
+version=5.7.0
+digest=9a0a405f2375dc4bd9f72486c56e1cbc7794c6a62e42fc48fadea45dfc93dacc
+src=.build/JoltPhysics-$version
+mkdir -p .build
+zmodload zsh/system
+: >> .build/lock
+zsystem flock .build/lock
+if [[ ! -e "$src/.ready" ]]; then
+    scratch=$(mktemp -d .build/fetch.XXXXXXXX)
+    trap 'rm -r "$scratch"' EXIT
+    if [[ -z "$archive" ]]; then
+        echo "StageKit physics: fetching Jolt v$version (only needed once)" >&2
+        archive="$scratch/jolt.tar.gz"
+        curl -fLsS --retry 2 --proto '=https' --proto-redir '=https' \
+          "https://codeload.github.com/jrouwe/JoltPhysics/tar.gz/refs/tags/v$version" -o "$archive"
+    fi
+    if [[ "$(shasum -a 256 < "$archive" | cut -d ' ' -f 1)" != "$digest" ]]; then
+        echo "StageKit physics: checksum mismatch for Jolt v$version" >&2
+        exit 1
+    fi
+    tar xzf "$archive" -C "$scratch" "JoltPhysics-$version/Jolt" "JoltPhysics-$version/LICENSE"
+    tree="$scratch/JoltPhysics-$version"
+    # Use the base list in the pinned release. Skip its optional GPU and serialization backends.
+    awk '/^\)/ {exit} /\.cpp$/ {sub(/^.*\}\//,""); print}' "$tree/Jolt/Jolt.cmake" > "$tree/files"
+    [[ -s "$tree/files" ]]
+    touch "$tree/.ready"
+    mv "$tree" "$src"
+fi
+toolchain=$(xcrun clang++ --version | shasum | cut -c1-10)
+out=.build/v$version-$toolchain
+if [[ ! -e "$out/libPhysics.a" ]]; then
+    echo "StageKit physics: compiling Jolt (cached on subsequent builds)" >&2
+fi
+make -s -j3 SRC="$src" OUT="$out" >&2
+print -r -- "$PWD/$out/libPhysics.a"

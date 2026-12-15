@@ -7,6 +7,8 @@ using Buf = id<MTLBuffer>;
 using Cmd = id<MTLCommandBuffer>;
 using Pipe = id<MTLRenderPipelineState>;
 using Kernel = id<MTLComputePipelineState>;
+// Optional geometry uses the same camera and depth test in each pass.
+inline void (*drawGeometry)(id<MTLRenderCommandEncoder>, int pass) = nullptr;
 
 // A caller owns a slot until its command buffer finishes. Live frames append
 // a presentation pass. Offline frames read the finished texture on the CPU.

@@ -1,0 +1,8 @@
+#!/bin/zsh
+# Explicit opt-in. Default engine tests never fetch or link optional modules.
+set -euo pipefail
+cd "${0:A:h}"
+./mesh/test
+./animation/test --mesh
+./physics/test --render
+./live/test "$@"

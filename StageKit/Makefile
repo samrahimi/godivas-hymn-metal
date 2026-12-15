@@ -6,6 +6,15 @@ OBJECTS := .build/src/Pipeline.o .build/Renderer.o .build/Offline.o .build/Windo
 .build/libStageKit.a: $(OBJECTS)
 	xcrun libtool -static -o $@ $(OBJECTS)
 
+# Compiled only on request. The default archive has no asset loaders.
+MESH_OBJECTS := .build/modules/mesh/Geometry.o .build/modules/mesh/OBJ.o
+.build/libMesh.a: $(MESH_OBJECTS)
+	xcrun libtool -static -o $@ $(MESH_OBJECTS)
+
+.build/%.o: %.cpp Makefile
+	mkdir -p $(@D)
+	$(CXX) $(FLAGS) -c $< -o $@
+
 .build/%.o: %.mm Makefile
 	mkdir -p $(@D)
 	$(CXX) $(FLAGS) -c $< -o $@
@@ -19,3 +28,4 @@ OBJECTS := .build/src/Pipeline.o .build/Renderer.o .build/Offline.o .build/Windo
 	mv $@.tmp $@
 
 -include $(OBJECTS:.o=.d)
+-include $(MESH_OBJECTS:.o=.d)

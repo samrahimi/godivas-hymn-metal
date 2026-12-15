@@ -9,6 +9,7 @@ The same mechanical dragon stars in two music videos and a game. The original fi
 | [Godiva’s Hymn · Original cut](godiva-original/README.md) | [Download the film](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v1.0.0/Godivas-Hymn-Original-1080p60.mp4) | The archived renderer evaluates the original performance at a given time in the song. |
 | [Godiva’s Hymn · New Year cut](godiva-new-year/README.md) | [Download the film](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v2.0.0/Godivas-Hymn-New-Year-1080p60.mp4) | StageKit samples the revised choreography and streams frames to FFmpeg. |
 | [Basilisk Breakdown](basilisk-breakdown/README.md) | [Build and play](basilisk-breakdown/README.md#build-and-play) | Keyboard and mouse input drive a 120 Hz simulation on a Toronto rooftop. |
+| [Parcel Drop](parcel-drop/README.md) | [Preview and edit the shot](parcel-drop/README.md#change-the-handoff) | A keyframed arm lifts a printed OBJ crate. Jolt simulates the bounce. |
 
 ## Try a change
 

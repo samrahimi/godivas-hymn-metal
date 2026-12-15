@@ -25,6 +25,27 @@ In [Relay](StageKit/starters/Relay.cpp), steer the marble through five targets w
 
 Prefer animation? [Orbit](StageKit/starters/Orbit.cpp) draws a six-second mechanical loop. [Render a still or export the loop](https://samrahimi.github.io/godivas-hymn-metal/#animation) with the same library.
 
+## Edit a running project
+
+Try the [live preview](StageKit/modules/live/README.md). Run one command at a time and press Escape to close the preview.
+
+```sh
+./StageKit/live --draw orbit StageKit/starters/Orbit.cpp
+./StageKit/live --game Relay StageKit/starters/Relay.cpp
+```
+
+Save a change to a colour in either starter. The preview keeps the last good build on screen until the new one renders a frame. Scenes keep their time. For deterministic keyboard games, the new build replays input to the current simulation tick. You can also use `--headless preview.png --time 1.2` to update an image on every successful edit.
+
+The [optional modules](StageKit/modules/README.md) keep extra dependencies out of the default build. Include [animation](StageKit/modules/animation/README.md) for keyframes, clip blending, skeletons, two-bone IK and skinning. Pass `--mesh` for [OBJ and textured triangle meshes](StageKit/modules/mesh/README.md) or `--physics` for [Jolt rigid bodies and joints](StageKit/modules/physics/README.md). The first physics build downloads and verifies Jolt v5.7.0, then caches it locally.
+
+[![A robot lifts a printed crate in Parcel Drop](docs/media/depot.jpg)](examples/parcel-drop/README.md)
+
+Try all four together in [Parcel Drop](examples/parcel-drop/README.md). Change the arm’s path or the impulse on the crate, save, and press Space to play.
+
+```sh
+./StageKit/live --mesh --physics --paused --time 2.43 examples/parcel-drop/Depot.cpp
+```
+
 ## Explore the projects
 
 | Project | What’s inside | Try it |
@@ -32,6 +53,7 @@ Prefer animation? [Orbit](StageKit/starters/Orbit.cpp) draws a six-second mechan
 | [Godiva’s Hymn · Original cut](examples/godiva-original/README.md) | The first performance, with its own archived renderer, shaders and recording | [Download v1 MP4](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v1.0.0/Godivas-Hymn-Original-1080p60.mp4) |
 | [Godiva’s Hymn · New Year cut](examples/godiva-new-year/README.md) | The thinking chip, SKULE crowd, TMU pup, sound engineer and fireworks finale | [Download v2 MP4](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v2.0.0/Godivas-Hymn-New-Year-1080p60.mp4) |
 | [Basilisk Breakdown](examples/basilisk-breakdown/README.md) | A rooftop boss fight with three musicians, six items and two difficulties | [Build and play](examples/basilisk-breakdown/README.md#build-and-play) |
+| [Parcel Drop](examples/parcel-drop/README.md) | A five-second robot arm animation using a textured OBJ, inverse kinematics and Jolt | [Edit the handoff](examples/parcel-drop/README.md#change-the-handoff) |
 
 The films run **3:29 at 1920 × 1080 and 60 fps**. Each [release](https://github.com/samrahimi/godivas-hymn-metal/releases) includes the movie, cover, English subtitles and SHA-256 checksums. [Compare the two release snapshots](https://github.com/samrahimi/godivas-hymn-metal/compare/v1.0.0...v2.0.0) or browse the New Year [lyrics](examples/godiva-new-year/Studio/Lyrics.en.srt) and [cover](examples/godiva-new-year/Godiva%27s%20Hymn%20-%20Cover.jpg). The recording contains explicit lyrics. The films and game include flashing lights.
 

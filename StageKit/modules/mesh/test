@@ -1,0 +1,10 @@
+#!/bin/zsh
+set -euo pipefail
+cd "${0:A:h}/../../.."
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mesh.XXXXXXXX")
+trap 'rm -r "$tmp"' EXIT
+./StageKit/compile --mesh StageKit/modules/mesh/check.cpp -Wall -Wextra -Werror -o "$tmp/check"
+"$tmp/check" "$tmp/test.obj"
+./StageKit/compile --mesh StageKit/modules/mesh/Parcel.cpp -Wall -Wextra -Werror -o "$tmp/parcel"
+"$tmp/parcel" 256 .08 > "$tmp/output.bgra"
+[[ $(wc -c < "$tmp/output.bgra") -eq $((256*144*4)) ]]

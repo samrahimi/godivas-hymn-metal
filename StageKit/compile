@@ -3,17 +3,31 @@
 set -euo pipefail
 kit="${0:A:h}"
 if (( $# == 0 )); then
-  echo "Usage: StageKit/compile main.cpp [extra sources / flags] -o executable" >&2
+  echo "Usage: StageKit/compile [--mesh] [--physics] main.cpp [extra sources / flags] -o executable" >&2
   exit 1
 fi
+typeset -a sources targets libraries
+targets=(.build/libStageKit.a)
+for arg in "$@"; do
+  case "$arg" in
+    --mesh)
+      targets+=(.build/libMesh.a)
+      libraries+=("$kit/.build/libMesh.a" -framework ImageIO) ;;
+    --physics)
+      physics=$("$kit/modules/physics/build")
+      libraries+=("$physics") ;;
+    *) sources+=("$arg") ;;
+  esac
+done
 # Concurrent clients can share the same incremental build safely.
 (
   zmodload zsh/system
   mkdir -p "$kit/.build"
   : >> "$kit/.build/lock"
   zsystem flock "$kit/.build/lock"
-  make -s -C "$kit" .build/libStageKit.a >&2
+  make -s -C "$kit" "${targets[@]}" >&2
 )
-exec xcrun clang++ -std=c++17 -O3 -fobjc-arc -I"$kit/.." "$@" "$kit/.build/libStageKit.a" \
+exec xcrun clang++ -std=c++17 -O3 -fobjc-arc -I"$kit/.." "${sources[@]}" \
+  "${libraries[@]}" "$kit/.build/libStageKit.a" \
   -framework Foundation -framework Cocoa -framework CoreGraphics -framework CoreText \
   -framework Metal -framework MetalKit -framework QuartzCore -framework AVFoundation

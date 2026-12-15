@@ -14,6 +14,7 @@ struct Surf {
  float4 paint [[flat]];
  float2 mat [[flat]];
  float2 uv;
+ uint textured [[flat]];
  float3 world;
 };
 vertex Surf geometry(uint id[[vertex_id]],uint i[[instance_id]],constant Uniforms &u[[buffer(0)]],device const Vertex *mesh [[buffer(1)]],device const Instance *objects[[buffer(2)]],constant int2 &pass[[buffer(3)]]){
@@ -30,6 +31,8 @@ vertex Surf geometry(uint id[[vertex_id]],uint i[[instance_id]],constant Uniform
   p=(p-.25*n)*a.m.z+n*a.m.w;
  }else if(kind==11){
   uv=(a.m.zw+float2(a.x.w,a.y.w)*(.5+float2(.5,-.5)*p.xy))/float2(24,32);
+ }else if(kind==12){
+  uv=float2(w.p.w,w.n.w);
  }
  float3x3 R=float3x3(a.x.xyz,a.y.xyz,a.z.xyz);
  float3 world=R*p+a.p.xyz;
@@ -40,17 +43,25 @@ vertex Surf geometry(uint id[[vertex_id]],uint i[[instance_id]],constant Uniform
  o.paint=a.c;
  o.mat=a.m.xy;
  o.uv=uv;
+ o.textured=kind==12;
  return o;
 }
 struct BufferOut{half4 color[[color(0)]];half4 normal[[color(1)]];};
 constexpr sampler lin(coord::normalized, address::clamp_to_edge, filter::linear);
 constexpr sampler mip(coord::normalized, address::clamp_to_edge,filter::linear,mip_filter::linear);
-fragment BufferOut surface(Surf in[[stage_in]],texture2d<float> font[[texture(0)]]){
- if(in.uv.x>=0 && font.sample(mip,in.uv).r<.42)discard_fragment();
+// User meshes bind their colour map in the same slot used by the type atlas.
+constexpr sampler tile(coord::normalized, address::repeat, filter::linear, mip_filter::linear);
+float4 pigment(Surf in,texture2d<float> map){
+ if(in.textured)return in.paint*float4(map.sample(tile,in.uv).rgb,1);
+ if(in.uv.x>=0 && map.sample(mip,in.uv).r<.42)discard_fragment();
+ return in.paint;
+}
+fragment BufferOut surface(Surf in[[stage_in]],texture2d<float> map[[texture(0)]]){
+ float4 color=pigment(in,map);
  float3 n=normalize(in.N);
  n/=dot(abs(n),float3(1));
  float2 en=n.z>=0?n.xy:(1-abs(n.yx))*select(float2(-1),float2(1),n.xy>=0);
- return {half4(in.paint),half4(half2(en),half2(in.mat))};
+ return {half4(color),half4(half2(en),half2(in.mat))};
 }
 float sq(float x){return x*x;}
 float hash(float2 p){float3 q=fract(p.xyx*float3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -116,13 +127,13 @@ float3 studio(float3 R,float rough,constant Uniforms& u){
  C+=mix(u.rim.rgb,u.sunColor.rgb,step(0.,R.x))*stripe*.96;
  return C;
 }
-fragment half4 mirror(Surf in[[stage_in]],constant Uniforms& u[[buffer(0)]],texture2d<float> font[[texture(0)]]){
+fragment half4 mirror(Surf in[[stage_in]],constant Uniforms& u[[buffer(0)]],texture2d<float> map[[texture(0)]]){
  if(in.world.y<.022)discard_fragment();
- if(in.uv.x>=0 && font.sample(mip,in.uv).r<.42)discard_fragment();
+ float4 paint=pigment(in,map);
  float3 v=u.eye.xyz*float3(1,-1,1)-in.world,N=normalize(in.N);
  float3 R=reflect(-normalize(v),N);
- float3 diffuse=in.paint.rgb*(.19+in.paint.w+.73*saturate(dot(N,u.lightDir.xyz))*u.sunColor.rgb+.28*u.fill.rgb+.26*u.rim.rgb);
- float3 col=diffuse+studio(R,in.mat.y,u)*mix(float3(.04),in.paint.rgb,in.mat.x)*.43;
+ float3 diffuse=paint.rgb*(.19+paint.w+.73*saturate(dot(N,u.lightDir.xyz))*u.sunColor.rgb+.28*u.fill.rgb+.26*u.rim.rgb);
+ float3 col=diffuse+studio(R,in.mat.y,u)*mix(float3(.04),paint.rgb,in.mat.x)*.43;
  return half4(half3(min(col,6.)),half(in.world.y));
 }
 float3 shafts(float3 eye,float3 dir,float dist,constant Uniforms &u){

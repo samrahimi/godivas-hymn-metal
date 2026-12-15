@@ -1,0 +1,32 @@
+#!/bin/zsh
+set -euo pipefail
+cd "${0:A:h}"
+if [[ $# -gt 1 || "${1:-}" != (""|--cpu|--mesh) ]]; then
+  echo "Usage: ./test [--cpu|--mesh]" >&2
+  exit 1
+fi
+mkdir -p .build
+tmp=$(mktemp -d .build/check.XXXXXXXX)
+trap 'rm -r -- "$tmp"' EXIT
+xcrun clang++ -std=c++17 -O2 -Wall -Wextra -Werror tests.cpp -o "$tmp/check"
+"$tmp/check"
+if [[ "${1:-}" == --cpu ]]; then exit 0; fi
+
+check_seeking() {
+  local scene="$1"
+  shift
+  ../../compile "$@" "$scene.cpp" -Wall -Wextra -Werror -o "$tmp/render"
+  # Seek between two different poses, then revisit the first. Each frame is BGRA.
+  SHUTTER=2 "$tmp/render" 256 0 3 30 1.5 2.5 0 2.5 > "$tmp/loop"
+  local frame=$((256*144*4))
+  [[ $(wc -c < "$tmp/loop") -eq $((3 * frame)) ]]
+  split -b "$frame" "$tmp/loop" "$tmp/$scene"
+  cmp "$tmp/${scene}aa" "$tmp/${scene}ac"
+  if cmp -s "$tmp/${scene}aa" "$tmp/${scene}ab"; then
+    echo "$scene did not move between poses" >&2
+    exit 1
+  fi
+  echo "$scene rendered identical pixels on a repeated timestamp."
+}
+check_seeking Orrery
+if [[ "${1:-}" == --mesh ]]; then check_seeking Pennant --mesh; fi
