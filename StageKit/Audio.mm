@@ -7,8 +7,8 @@
 
 namespace StageKit {
 
-AudioBank::AudioBank(std::vector<AudioClip> samples, std::vector<float> rates)
-    : clips(std::move(samples)), pitches(std::move(rates)) {
+AudioBank::AudioBank(std::vector<AudioClip> samples, std::vector<float> rates, Layer stream)
+    : clips(std::move(samples)), pitches(std::move(rates)), layer(std::move(stream)) {
     if (clips.size() > capacity) throw std::invalid_argument("An audio bank supports up to 32 clips");
     for (float step : pitches)
         if (!(step > 0 && std::isfinite(step)))
@@ -50,6 +50,7 @@ void AudioBank::render(float *out, unsigned frames) noexcept {
         }
         if (v.offset >= clip.size() - 1) v.id = -1;
     }
+    if (layer) layer(out, frames);
     const float target = quiet.load(std::memory_order_relaxed) ? 0 : 1;
     for (unsigned i = 0; i < frames; ++i) {
         level += std::clamp(target - level, -.004f, .004f);

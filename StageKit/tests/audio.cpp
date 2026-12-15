@@ -64,5 +64,15 @@ int main() {
         assert(false);
     } catch (const std::invalid_argument &) {
     }
+    unsigned phase = 0;
+    AudioBank mix({{{.1f, 0}}}, {}, [&](float *pcm, unsigned n) {
+        for (unsigned i = 0; i < n; ++i) pcm[i] += .05f + (phase++ % 2) * .01f;
+    });
+    mix.play(0);
+    mix.render(block, 3);
+    assert(block[0] > .14f && block[1] > block[2]);
+    mix.mute(true);
+    mix.render(block, 512);
+    assert(phase == 515 && block[511] == 0);
     std::puts("Offline audio checks passed.");
 }

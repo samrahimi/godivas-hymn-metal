@@ -2,6 +2,7 @@
 
 #include <array>
 #include <atomic>
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -21,7 +22,10 @@ class AudioBank {
   public:
     static constexpr unsigned sampleRate = 44100;
     static constexpr unsigned capacity = 32;
-    explicit AudioBank(std::vector<AudioClip> clips, std::vector<float> pitches = {});
+    // An optional continuous layer adds to the mono mix before mute and limiting.
+    // Runs on the render thread. Never block, allocate or throw from this callback.
+    using Layer = std::function<void(float *, unsigned)>;
+    explicit AudioBank(std::vector<AudioClip> clips, std::vector<float> pitches = {}, Layer layer = {});
 
     void play(int cue) noexcept;
     void mute(bool enabled) noexcept;
@@ -35,6 +39,7 @@ class AudioBank {
     };
     std::vector<AudioClip> clips;
     std::vector<float> pitches;
+    Layer layer;
     std::array<Voice, 16> voices;
     std::array<unsigned, capacity> delay{};
     std::atomic<bool> quiet{false};

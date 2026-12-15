@@ -113,6 +113,8 @@ The current renderer uses a single active scene and font atlas layout. Build sce
 
 `AudioBank` mixes up to 32 mono 44.1 kHz clips on 16 voices. Append a final zero to each clip as the interpolation endpoint. Trigger effects with `play(index)`. Use `AudioOutput::start` for live playback or call `AudioBank::render` yourself for offline audio. Only one consumer should render a given bank.
 
+For a continuous sound, supply a third constructor argument of type `AudioBank::Layer`. The callback adds samples to a mono `float *` buffer of the specified frame count before mute and limiting. Keep the callback free of allocations, locks and exceptions. [Bellworks](../examples/marble-run/Foley.h) uses an atomic speed value to drive rail vibrations while the marble rolls.
+
 For a soundtrack, call `loadMusic(path)` on an `AudioOutput` instance and then `playMusic()`. Keep the instance alive while audio plays. See the [audio guide](https://samrahimi.github.io/godivas-hymn-metal/#audio) for a synthetic tone and an offline mixing example.
 
 ## Reuse and extend the library
