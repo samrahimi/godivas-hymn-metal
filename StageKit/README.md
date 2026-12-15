@@ -13,7 +13,7 @@ You need a Metal-capable Mac and Xcode Command Line Tools. Install FFmpeg with l
 | [Relay](starters/Relay.cpp) · marble game | Handle input, update positions in `tick(dt)` and draw the current state in `draw()` | Opens a native window, advances a fixed-step clock, renders and displays frames |
 | [Orbit](starters/Orbit.cpp) · sculpture animation | Draw a complete scene for any timestamp | Samples the scene, renders frames and streams pixels in order |
 
-Both approaches use [Scene.h](Scene.h) to describe geometry, surfaces and cameras. The examples in this guide work independently. To build the larger projects, see [Godiva’s Hymn](https://samrahimi.github.io/godivas-hymn-metal/#new-year) and [Basilisk Breakdown](https://samrahimi.github.io/godivas-hymn-metal/#basilisk).
+Both approaches use [Scene.h](Scene.h) to describe geometry, surfaces and cameras. The examples in this guide work independently. For larger projects, try the [Bellworks marble run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks), the [Godiva’s Hymn film](https://samrahimi.github.io/godivas-hymn-metal/#new-year) or the [Basilisk Breakdown game](https://samrahimi.github.io/godivas-hymn-metal/#basilisk).
 
 ## Optional modules
 

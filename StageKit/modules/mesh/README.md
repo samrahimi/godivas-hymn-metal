@@ -62,4 +62,6 @@ triangle.draw(M(0xffcc66, .55, .3));
 
 A [Mesh](Mesh.h) takes a snapshot. Keep static meshes around to reuse their GPU buffers. To animate the vertices, create a mesh from the new pose as in [Pennant.cpp](../animation/Pennant.cpp). The draw queue retains its resources until the next scene reset. A previously submitted frame can finish safely on the GPU.
 
+The [Bellworks marble run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) builds its rails from the same curves that guide the marble. See [Machine.h](https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/marble-run/Machine.h) for the sweep and [Chime.h](https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/marble-run/Chime.h) for the bell.
+
 Run [the tests](test) with `./StageKit/modules/mesh/test`. They check parsing, bad data, actual pixel colours at known UVs, draw lifetimes and scene resets.

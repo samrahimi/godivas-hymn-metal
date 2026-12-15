@@ -19,7 +19,8 @@ const finder = $("#finder");
 const query = $("#query");
 const matches = $("#matches");
 const cinema = $("#cinema");
-const video = $("video");
+const video = $("#cinema video");
+const marbleRun = $("#marble-run");
 
 function showMenu(open) {
   document.body.classList.toggle("menu-open", open);
@@ -37,6 +38,8 @@ function route() {
   }
   const index = Math.max(0, pages.findIndex(page => page.link.hash === location.hash));
   const active = pages[index];
+  if (active.article.contains(marbleRun)) marbleRun.preload = "metadata";
+  else if (!marbleRun.paused) marbleRun.pause();
   for (const page of pages) {
     page.article.hidden = page !== active;
     if (page === active) page.link.setAttribute("aria-current", "page");
@@ -181,6 +184,15 @@ for (const play of all("[data-play]")) {
   };
 }
 cinema.onclose = () => video.pause();
+
+for (const link of all(".chapters a")) {
+  link.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    marbleRun.currentTime = Number(link.hash.slice(3)); // #t=seconds
+    marbleRun.play().catch(() => {}); // Native playback controls remain available.
+  };
+}
 
 for (const pre of all("pre")) {
   const block = document.createElement("div");

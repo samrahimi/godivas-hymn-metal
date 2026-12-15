@@ -1,6 +1,7 @@
 .DS_Store
 *.mp4
 !/docs/media/reel.mp4
+!/docs/media/bellworks.mp4
 *.mov
 *.m4v
 **/Studio/show

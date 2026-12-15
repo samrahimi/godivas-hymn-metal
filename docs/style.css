@@ -99,8 +99,12 @@ strong { font-weight: 630; color: var(--title) }
 article :is(p, li, dd, figcaption) a, .buttons a:not(.btn) { color: var(--link); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--link) 40%, transparent); text-underline-offset: .23em }
 article :is(p, li, dd, figcaption) a:hover, .buttons a:not(.btn):hover { text-decoration-color: currentColor }
 figure { margin: 26px 0 22px }
-figure img { border: 1px solid var(--line); border-radius: 13px; aspect-ratio: 16/9; width: 100%; object-fit: cover }
+figure img, figure video { border: 1px solid var(--line); border-radius: 13px; aspect-ratio: 16/9; width: 100%; object-fit: cover }
 figcaption { font-size: 13px; color: var(--muted); margin: 9px 0 }
+.chapters { display: flex; flex-wrap: wrap; gap: 8px }
+.chapters a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; font-weight: 550; color: var(--title) }
+.chapters span { color: var(--link); font: 13px var(--mono) }
+.chapters a:hover { border-color: var(--link) }
 .buttons { gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 550 }
 .btn { background: var(--mint); color: #05241e; font-weight: 660; min-height: 44px; padding: 0 18px; gap: 9px; justify-content: center; border-radius: 8px; width: fit-content; line-height: 1.2 }
 .btn:hover { background: #98ffdf }
@@ -215,6 +219,7 @@ body:has(dialog[open]) { overflow: hidden }
   main { padding: 24px 0 0 }
 }
 @media (max-width: 720px) {
+  .chapters { display: grid; grid-template-columns: 1fr 1fr }
   :root { --gutter: 17px; --top: 60px }
   .search span, kbd, .source span, .source .out { display: none }
   .top { gap: 2px }
@@ -254,6 +259,7 @@ body:has(dialog[open]) { overflow: hidden }
   footer { gap: 7px; font-size: 12px }
 }
 @media (max-width: 380px) {
+  .chapters a { font-size: 13px; gap: 5px; padding: 0 8px }
   :root { --gutter: 12px }
   .brand span { display: none }
   .intro { padding: 43% 15px 20px }

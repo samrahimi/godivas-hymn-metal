@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>StageKit · C++ and Metal documentation</title>
-  <meta name="description" content="Build 3D films and playable games on macOS with StageKit. Explore the Metal renderer, C++17 starters, Godiva’s Hymn and Basilisk Breakdown.">
+  <meta name="description" content="Build 3D films and games on macOS with StageKit. Explore the C++17 Metal renderer, Godiva’s Hymn, Basilisk Breakdown and the Bellworks marble run.">
   <meta name="theme-color" content="#0b0e13">
   <meta property="og:title" content="StageKit · C++ and Metal">
   <meta property="og:description" content="One Metal renderer for games and animation. Browse the documentation and build the examples.">
   <meta property="og:image" content="https://samrahimi.github.io/godivas-hymn-metal/media/hero.jpg">
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="docs.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="docs.js?v=2"></script>
 </head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -73,6 +73,7 @@
    <a href="#new-year"><svg><use href="#i-film"/></svg>New Year cut <small>v2</small></a>
    <a href="#basilisk"><svg><use href="#i-game"/></svg>Basilisk Breakdown</a>
    <a href="#depot"><svg><use href="#i-box"/></svg>Parcel Drop</a>
+   <a href="#bellworks"><svg><use href="#i-game"/></svg>Bellworks</a>
    <a href="#shared"><svg><use href="#i-folder"/></svg>Shared content</a>
   </nav>
  </aside>
@@ -109,6 +110,7 @@
     <a href="#new-year"><img src="media/encore.jpg" alt=""><div><h3>Godiva’s Hymn · New Year cut</h3><p>Rebuild the rooftop finale from C++ and compare it to the film.</p></div><svg><use href="#i-go"/></svg></a>
     <a href="#basilisk"><img src="media/arena.jpg" alt=""><div><h3>Basilisk Breakdown</h3><p>Take a musician from the film into a playable rooftop boss fight.</p></div><svg><use href="#i-go"/></svg></a>
     <a href="#depot"><img src="media/depot.jpg" alt=""><div><h3>Parcel Drop</h3><p>Move a robot arm with keyframes and let physics take over at release.</p></div><svg><use href="#i-go"/></svg></a>
+    <a href="#bellworks"><img src="media/bellworks.jpg" alt=""><div><h3>Bellworks</h3><p>Follow a marble through a tabletop machine and ring the bell.</p></div><svg><use href="#i-go"/></svg></a>
    </div>
   </article>
 
@@ -207,7 +209,7 @@ int main() {
    <p>Pass <code>--mesh</code> to the compiler or live preview. Bring your own indexed triangles or read a Wavefront OBJ. UVs start at the lower left. The module applies an opaque sRGB colour map to your material, including in the floor reflection.</p>
    <pre><code>./StageKit/live --mesh --watch StageKit/modules/mesh/assets/parcel.png \
   StageKit/modules/mesh/Parcel.cpp</code></pre>
-   <p><a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/mesh">The mesh guide</a> covers triangle winding, normals, UV seams and generating texture pixels in C++.</p>
+   <p><a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/StageKit/modules/mesh">The mesh guide</a> covers triangle winding, normals, UV seams and generating texture pixels in C++. See how <a href="#bellworks">Bellworks</a> builds curved rails directly from the marble’s path.</p>
    <h2>Animation and rigging</h2>
    <p>Include <code>&lt;StageKit/modules/animation/Animation.h&gt;</code> in C++. Keyframe positions, rotations and scales. Blend clips or solve a two-bone chain to reach a target. A joint can carry rigid geometry or deform a weighted mesh.</p>
    <figure><img loading="lazy" src="media/pennant.jpg" alt="A rippling blue flag with the StageKit mark"><figcaption>Seventeen joints bend a printed mesh. Two influences per vertex smooth out the folds.</figcaption></figure>
@@ -313,6 +315,9 @@ bank-&gt;render(samples, 1470);</code></pre>
 "Basilisk Breakdown.app/Contents/MacOS/Basilisk" --smoke
 ./replay check.mp4</code></pre>
    <p>The simulation tests cover the two difficulties and all 18 character and gear combinations. The smoke test drives 190 live frames with scripted input. Replay export needs FFmpeg with libx264 and an unused output name.</p>
+   <h2>Bellworks</h2>
+   <pre><code>./examples/marble-run/test</code></pre>
+   <p>From the repository root, check camera tracking, input and the chain reaction at all four speeds. The <a href="#bellworks">Bellworks</a> tests run without a display or audio device.</p>
    <h2>Film</h2>
    <pre><code>./reproduce-frame
 open frame-11286.png</code></pre>
@@ -395,6 +400,43 @@ open "Basilisk Breakdown.app"</code></pre>
     <li>The project records three seconds of poses at 120 Hz. Interpolation between poses lets each shutter sample request its own instant, even after jumping backward.</li>
    </ol>
    <p>See the <a href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/examples/parcel-drop">project guide</a> for the 1080p60 export command or <a href="#modules">explore the modules individually</a>.</p>
+  </article>
+  <article id="bellworks">
+   <h1>Bellworks</h1>
+   <p class="lead">Drop a red marble into a tabletop machine. Follow it around the loop, across a gap and down a spiral to set off fifteen dominoes and ring a brass bell.</p>
+   <figure>
+    <video id="marble-run" controls playsinline preload="none" poster="media/bellworks.jpg" src="media/bellworks.mp4" aria-label="Bellworks marble run">
+     <track kind="captions" src="media/bellworks.vtt" srclang="en" label="English">
+     <a href="media/bellworks.mp4">Watch the marble run</a>
+    </video>
+    <figcaption>Full run · 27 seconds · Rendered in StageKit with sound synthesized in C++</figcaption>
+   </figure>
+   <div class="chapters" role="group" aria-label="Jump to a moment in the marble run">
+    <a href="media/bellworks.mp4#t=2"><span>0:02</span> Loop</a>
+    <a href="media/bellworks.mp4#t=5"><span>0:05</span> Jump &amp; lift</a>
+    <a href="media/bellworks.mp4#t=11.5"><span>0:11</span> Seesaw</a>
+    <a href="media/bellworks.mp4#t=15"><span>0:15</span> Spiral</a>
+    <a href="media/bellworks.mp4#t=21.6"><span>0:21</span> Dominoes</a>
+    <a href="media/bellworks.mp4#t=23.4"><span>0:23</span> Bell</a>
+   </div>
+   <h2>Play the marble run on your Mac</h2>
+   <p>Use a Metal-capable Mac with Xcode Command Line Tools. <a href="#quickstart">Clone the repository</a>, then build and open the app from the repository root.</p>
+   <pre><code>./examples/marble-run/build
+open ./examples/marble-run/Bellworks.app</code></pre>
+   <p>Press <strong>F</strong> for Follow, then <strong>Space</strong> to drop the marble. Try pressing <strong>V</strong> twice to watch the jump at quarter speed. Pause in midair and orbit the camera to see where the lift will catch it.</p>
+   <dl>
+    <dt>Space or Return · R</dt><dd>Drop, pause, resume or play again with Space or Return. Press R to reset the whole machine.</dd>
+    <dt>Drag · Scroll · Right-drag</dt><dd>Drag to orbit, scroll to zoom or right-drag to pan out of Follow mode. Press C to restore the opening view.</dd>
+    <dt>V · M · H</dt><dd>Cycle through 1×, ½×, ¼× and 2× with V. Press M to toggle sound or H to hide the controls.</dd>
+   </dl>
+   <h2>How the machine works</h2>
+   <p>The build enables StageKit’s <a href="#modules">mesh module</a>. Bellworks handles the motion itself, so you can build it without downloading Jolt.</p>
+   <ol class="steps">
+    <li><strong>Shape the rails.</strong> <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/marble-run/Run.h">Run.h</a> defines the curves the marble follows. In <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/marble-run/Machine.h">Machine.h</a>, <code>railTube</code> sweeps a circular cross section along each curve to build the rails.</li>
+    <li><strong>Leave the track.</strong> The simulation advances 120 times per simulated second. Height and rolling resistance affect the marble’s speed on the rails. At the jump, gravity carries it in an arc to the lift.</li>
+    <li><strong>Ring the bell.</strong> Each domino starts its neighbour on contact. When the last one trips the mallet, <a href="https://github.com/samrahimi/godivas-hymn-metal/blob/main/examples/marble-run/Foley.h">Foley.h</a> plays a chime built from several decaying tones. Listen for the slow pulse from two frequencies just 1.6 Hz apart.</li>
+   </ol>
+   <div class="buttons"><a class="btn" href="https://github.com/samrahimi/godivas-hymn-metal/tree/main/examples/marble-run">Source and controls <svg><use href="#i-ext"/></svg></a><a href="#testing">Test the run</a></div>
   </article>
   <article id="shared">
    <h1>Shared content</h1>

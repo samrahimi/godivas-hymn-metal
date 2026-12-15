@@ -23,6 +23,8 @@ cd godivas-hymn-metal
 
 In [Relay](StageKit/starters/Relay.cpp), steer the marble through five targets with **WASD** or the **arrow keys**. **Space** resets the course and **Escape** exits. Change a coordinate in `course`, then recompile and play.
 
+For a tabletop marble run, [watch Bellworks](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) or [build the Mac app](examples/marble-run/README.md#play). Follow the marble through the loop, slow down the jump and see how the last domino rings the bell.
+
 Prefer animation? [Orbit](StageKit/starters/Orbit.cpp) draws a six-second mechanical loop. [Render a still or export the loop](https://samrahimi.github.io/godivas-hymn-metal/#animation) with the same library.
 
 ## Edit a running project
@@ -54,10 +56,11 @@ Try all four together in [Parcel Drop](examples/parcel-drop/README.md). Change t
 | [Godiva’s Hymn · New Year cut](examples/godiva-new-year/README.md) | The thinking chip, SKULE crowd, TMU pup, sound engineer and fireworks finale | [Download v2 MP4](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v2.0.0/Godivas-Hymn-New-Year-1080p60.mp4) |
 | [Basilisk Breakdown](examples/basilisk-breakdown/README.md) | A rooftop boss fight with three musicians, six items and two difficulties | [Build and play](examples/basilisk-breakdown/README.md#build-and-play) |
 | [Parcel Drop](examples/parcel-drop/README.md) | A five-second robot arm animation using a textured OBJ, inverse kinematics and Jolt | [Edit the handoff](examples/parcel-drop/README.md#change-the-handoff) |
+| [Bellworks](examples/marble-run/README.md) | An interactive marble run with curved rails, a counterweight lift and synthesized sound | [Watch the run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) · [Build and play](examples/marble-run/README.md#play) |
 
 The films run **3:29 at 1920 × 1080 and 60 fps**. Each [release](https://github.com/samrahimi/godivas-hymn-metal/releases) includes the movie, cover, English subtitles and SHA-256 checksums. [Compare the two release snapshots](https://github.com/samrahimi/godivas-hymn-metal/compare/v1.0.0...v2.0.0) or browse the New Year [lyrics](examples/godiva-new-year/Studio/Lyrics.en.srt) and [cover](examples/godiva-new-year/Godiva%27s%20Hymn%20-%20Cover.jpg). The recording contains explicit lyrics. The films and game include flashing lights.
 
-Build the game from the repository root.
+Build Basilisk Breakdown from the repository root.
 
 ```sh
 ./examples/basilisk-breakdown/build
@@ -85,6 +88,7 @@ The New Year film and the game each depend on [StageKit](StageKit/README.md) and
 | --- | --- |
 | Animate a shot | The [beat map](examples/godiva-new-year/Studio/rhythm.py) drives movement. The [timeline](examples/godiva-new-year/Studio/show.h#L203) selects the camera and scene. [Offline.h](StageKit/Offline.h) supports rendering any timestamp. |
 | Change gameplay | [Level.h](examples/basilisk-breakdown/Level.h) advances the battle at 120 Hz. [Scene.h](examples/basilisk-breakdown/Scene.h) draws the current state. The window, tests and replay use the same rules. |
+| Reshape the marble run | [Run.h](examples/marble-run/Run.h) defines the curves the marble follows. [Machine.h](examples/marble-run/Machine.h) uses the same curves to build the rails with the [mesh module](StageKit/modules/mesh/README.md). |
 | Reuse a performer | The [musicians](examples/shared/band.h) and [Basilisk](examples/shared/basilisk.h) are articulated C++ models. [Draw one in a new scene](examples/shared/README.md#render-a-musician-from-c). |
 | Design a surface | [Scene.h](StageKit/Scene.h) defines shapes, transforms, lights and materials. Most detail comes from geometry and surface properties. [A texture atlas](StageKit/src/FontAtlas.h) supplies lettering and insignia. [Compare four materials](https://samrahimi.github.io/godivas-hymn-metal/#scene). |
 | Change lighting in both projects | [Pipeline.mm](StageKit/src/Pipeline.mm) batches geometry and encodes the Metal passes. [film.metal](StageKit/film.metal) computes lighting, shadows, reflections, ambient occlusion and bloom. |
@@ -96,6 +100,7 @@ Write scenes and game logic in C++17. StageKit uses Objective-C++ to connect tha
 ```sh
 ./StageKit/test --window
 ./examples/basilisk-breakdown/test
+./examples/marble-run/test
 ```
 
 When the renderer moved into StageKit, ten uncompressed film frames, the cover and 17 game screens matched the previous renders byte for byte. The gameplay highlights MP4 kept its SHA-256 checksum. A 190-frame live test ran at about 56 fps on the development Mac. The [testing guide](https://samrahimi.github.io/godivas-hymn-metal/#testing) covers CPU-only checks, GPU output, the native window, replays and film comparisons.
