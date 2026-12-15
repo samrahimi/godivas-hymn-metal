@@ -23,7 +23,9 @@ cd godivas-hymn-metal
 
 In [Relay](StageKit/starters/Relay.cpp), steer the marble through five targets with **WASD** or the **arrow keys**. **Space** resets the course and **Escape** exits. Change a coordinate in `course`, then recompile and play.
 
-For a tabletop marble run, [watch Bellworks](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) or [build the Mac app](examples/marble-run/README.md#play). Follow the marble through the loop, slow down the jump and see how the last domino rings the bell.
+> **Bellworks has moved to [samrahimi/bellworks](https://github.com/samrahimi/bellworks).** All future updates to the marble run editor and Mac app will happen there. The [StageKit example](examples/marble-run/) remains here as a snapshot.
+
+[Watch the tabletop marble run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) or [build the latest Mac app](https://github.com/samrahimi/bellworks#play). Follow the marble through the loop, slow down the jump and see how the last domino rings the bell.
 
 Prefer animation? [Orbit](StageKit/starters/Orbit.cpp) draws a six-second mechanical loop. [Render a still or export the loop](https://samrahimi.github.io/godivas-hymn-metal/#animation) with the same library.
 
@@ -56,7 +58,7 @@ Try all four together in [Parcel Drop](examples/parcel-drop/README.md). Change t
 | [Godiva’s Hymn · New Year cut](examples/godiva-new-year/README.md) | The thinking chip, SKULE crowd, TMU pup, sound engineer and fireworks finale | [Download v2 MP4](https://github.com/samrahimi/godivas-hymn-metal/releases/download/v2.0.0/Godivas-Hymn-New-Year-1080p60.mp4) |
 | [Basilisk Breakdown](examples/basilisk-breakdown/README.md) | A rooftop boss fight with three musicians, six items and two difficulties | [Build and play](examples/basilisk-breakdown/README.md#build-and-play) |
 | [Parcel Drop](examples/parcel-drop/README.md) | A five-second robot arm animation using a textured OBJ, inverse kinematics and Jolt | [Edit the handoff](examples/parcel-drop/README.md#change-the-handoff) |
-| [Bellworks](examples/marble-run/README.md) | An interactive marble run with curved rails, a counterweight lift and synthesized sound | [Watch the run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) · [Build and play](examples/marble-run/README.md#play) |
+| [Bellworks](https://github.com/samrahimi/bellworks) | An interactive marble run with curved rails, a counterweight lift and synthesized sound | [Watch the run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) · [Build and play](https://github.com/samrahimi/bellworks#play) |
 
 The films run **3:29 at 1920 × 1080 and 60 fps**. Each [release](https://github.com/samrahimi/godivas-hymn-metal/releases) includes the movie, cover, English subtitles and SHA-256 checksums. [Compare the two release snapshots](https://github.com/samrahimi/godivas-hymn-metal/compare/v1.0.0...v2.0.0) or browse the New Year [lyrics](examples/godiva-new-year/Studio/Lyrics.en.srt) and [cover](examples/godiva-new-year/Godiva%27s%20Hymn%20-%20Cover.jpg). The recording contains explicit lyrics. The films and game include flashing lights.
 

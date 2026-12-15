@@ -1,5 +1,7 @@
 # Bellworks
 
+> **Bellworks has moved to [samrahimi/bellworks](https://github.com/samrahimi/bellworks).** All future updates will happen there. These instructions describe the last version included with StageKit.
+
 Build tabletop marble runs, drop a marble and orbit the machine in real time. Bellworks uses StageKit and Metal on macOS.
 
 [Make a custom part](CUSTOM_PARTS.md) · [Watch the 27-second Classic run](https://samrahimi.github.io/godivas-hymn-metal/#bellworks) · [StageKit examples](../README.md)
